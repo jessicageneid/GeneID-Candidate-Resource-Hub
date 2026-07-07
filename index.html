@@ -83,23 +83,46 @@ function AboutRole({setTab}) {
   );
 }
 
+function HubSpotForm() {
+  React.useEffect(()=>{
+    const SRC="https://js.hsforms.net/forms/embed/22152531.js";
+    const prev=document.getElementById("hs-embed-loader");
+    if(prev) prev.remove();
+    const s=document.createElement("script");
+    s.id="hs-embed-loader";
+    s.src=SRC;
+    document.body.appendChild(s);
+  },[]);
+  return <div className="hs-form-frame" data-region="na1" data-form-id="798aea8b-002b-4345-9c6f-6792eb595c09" data-portal-id="22152531"></div>;
+}
+
 function InterviewProcess() {
-  const [open,setOpen]=useState(1);
+  const [open,setOpen]=useState(null);
   const steps=[
-    {n:"1",label:"Intro Call",color:TEAL,desc:"Initial conversation to learn about your background and interest in GeneID.",prep:["Know your background in healthcare sales","Understand GeneID's product lines at a high level","Have a clear answer for why you're interested in genetic testing sales"]},
-    {n:"2",label:"Second Interview",color:purple,desc:"This is where we evaluate your sales thinking, field approach, and ability to present.",prep:["Walk through how you would open your first account in the first 30–45 days","Bring specific examples of how you've accessed and influenced decision-makers","Be ready to discuss your activity levels, pipeline management, and closing approach","Have thoughtful questions about expectations, territory strategy, and what success looks like","Present your pitch on GeneID and our services — use the Products and Sales Training tabs to prepare","We are looking for individuals who take ownership, operate with urgency, and consistently drive results"]},
-    {n:"3",label:"Application + References",color:GOLD,desc:"Complete the employee application and provide 2 positive reference checks.",prep:["Complete employee application","2 positive professional reference checks required","References should speak to your field performance and ability to close"]},
-    {n:"4",label:"Final Interview — Jessica Subirats, RVP of Sales",color:orange,desc:"A direct conversation focused on your ability to generate opportunities, navigate healthcare organizations, and close business within a 45-day ramp.",prep:["Be specific about how you plan to generate your first opportunity","Demonstrate your understanding of how to navigate healthcare organizations","Articulate what a 45-day ramp looks like in practice — activities, targets, milestones","Know GeneID's products and value proposition"]},
+    {n:"3",label:"Complete the Employee Application",color:GOLD,desc:"Fill out the standard GeneID employee application in full.",prep:["Complete the employee application","Have your full work history and employment dates ready"]},
+    {n:"4",label:"References + Final Interview — Jessica Subirats, RVP of Sales",color:orange,desc:"We contact your references, and once two positive checks are confirmed, Jessica Subirats emails you to schedule the final interview.",prep:["Provide two professional references who can speak to your field performance and ability to close","Once two positive reference checks are obtained, Jessica Subirats (RVP of Sales) will email you to schedule the final interview","The final interview is conducted remotely, directly with Jessica Subirats","Come ready to discuss how you'll generate your first opportunity and what a 45-day ramp looks like in practice"]},
   ];
   return (
     <div style={{maxWidth:860,margin:"0 auto",padding:"32px 20px"}}>
       <div style={{background:`linear-gradient(135deg,${NAVY} 0%,#1a3a50 100%)`,borderRadius:14,padding:"28px 34px",marginBottom:24}}>
         <h1 style={{fontSize:28,fontWeight:900,color:WHITE,margin:"0 0 6px"}}>Interview Process</h1>
-        <p style={{color:"rgba(255,255,255,0.7)",fontSize:13,margin:0}}>4 stages. Use this hub to prepare — everything you need is here.</p>
+        <p style={{color:"rgba(255,255,255,0.75)",fontSize:14,margin:0,lineHeight:1.6}}>Due to the high volume of candidates, we've adapted our hiring process. Here are the four steps — please complete them in order.</p>
       </div>
       <div style={{background:"#fff8e0",border:`2px solid ${GOLD}`,borderRadius:12,padding:"14px 20px",marginBottom:22}}>
         <div style={{fontWeight:700,color:"#7a5500",fontSize:13}}>💡 Candidate Tip</div>
-        <div style={{fontSize:13,color:"#5a4000",marginTop:4,lineHeight:1.7}}>Use every section of this hub to prepare — especially Products, Sales Training, Meeting Deck, and Objection Handler. The second interview includes a pitch on GeneID services. Come ready to deliver it.</div>
+        <div style={{fontSize:13,color:"#5a4000",marginTop:4,lineHeight:1.7}}>Start with the video below, then use the Products, Why GeneID, and KPIs tabs to prepare your self-assessment. The more specific and quantified your answers, the stronger your candidacy.</div>
+      </div>
+      <div style={{background:WHITE,borderRadius:16,padding:"22px 24px",marginBottom:14,boxShadow:"0 2px 8px rgba(0,0,0,0.06)",borderTop:`4px solid ${TEAL}`}}>
+        <div style={{fontWeight:800,color:NAVY,fontSize:18,marginBottom:4}}>🎥 Step 1: Watch the Video</div>
+        <div style={{fontSize:13,color:"#5a7a7a",marginBottom:14}}>A quick look at the Sales Account Manager role and what it's like to sell for GeneID.</div>
+        <div style={{position:"relative",paddingTop:"56.25%",borderRadius:12,overflow:"hidden",background:"#000"}}>
+          <iframe src="https://player.vimeo.com/video/1207810098?badge=0&autopause=0&player_id=0&app_id=58479" style={{position:"absolute",top:0,left:0,width:"100%",height:"100%",border:"none"}} frameBorder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerPolicy="strict-origin-when-cross-origin" title="Join GeneID as a Sales Account Manager"/>
+        </div>
+      </div>
+      <div style={{background:WHITE,borderRadius:16,padding:"22px 24px",marginBottom:14,boxShadow:"0 2px 8px rgba(0,0,0,0.06)",borderTop:`4px solid ${purple}`}}>
+        <div style={{fontWeight:800,color:NAVY,fontSize:18,marginBottom:4}}>📝 Step 2: Complete Your Self-Assessment</div>
+        <div style={{fontSize:13,color:"#5a7a7a",marginBottom:16,lineHeight:1.6}}>Fill this out after watching the video above. Be specific — quantified answers stand out.</div>
+        <HubSpotForm/>
       </div>
       {steps.map((step,i)=>(
         <div key={i} style={{background:WHITE,borderRadius:12,marginBottom:12,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.07)"}}>
@@ -263,9 +286,6 @@ function App() {
                 <img src={LOGO} alt="GeneID - The Future Today" style={{height:30,width:"auto",display:"block"}}/>
               </div>
               <div style={{color:TEAL_MID,fontSize:9,fontWeight:700,letterSpacing:2,textTransform:"uppercase"}}>Candidate Resource Hub</div>
-            </div>
-            <div style={{marginLeft:"auto"}}>
-              <a href="mailto:careers@geneidlab.com" style={{background:GOLD,color:NAVY,fontWeight:800,fontSize:11,padding:"7px 14px",borderRadius:7,textDecoration:"none"}}>Apply → careers@geneidlab.com</a>
             </div>
           </div>
           <div style={{display:"flex",gap:1,overflowX:"auto",paddingBottom:0}}>
