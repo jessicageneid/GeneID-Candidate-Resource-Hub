@@ -39,15 +39,40 @@ const tabs=[
 
 const products=[
   {name:"PrevenTest™",subtitle:"Hereditary Cancer Risk",color:purple,icon:"🎗️",
-   what:"Screens 36+ genes for inherited mutations linked to 8 cancer types."},
+   what:"Screens 36+ genes for inherited mutations linked to 8 types of solid-tumor cancer.",
+   who:"Patients with a personal or family history of breast, ovarian, pancreatic, colorectal, endometrial, prostate, or stomach cancer, or melanoma — or a known BRCA / Lynch mutation in the family.",
+   why:"Up to 10% of cancers are hereditary, yet fewer than 20% of eligible patients are ever tested. A positive result isn't a cancer diagnosis — it means the patient and provider can act early with enhanced screening and prevention.",
+   stats:["36+ genes screened","Up to 10% of cancers are hereditary","1 in 279 carry a BRCA mutation","Self-pay: $999"],
+   key:"A positive result lets a patient act early. For BRCA carriers, preventive steps can reduce breast cancer risk by up to 95% and ovarian by up to 90% — and it flags risk for their whole family.",
+   next:"Genetic counseling, coordinated by GeneID, plus enhanced screening and strong encouragement to have relatives tested."},
   {name:"NewbornGeneID™",subtitle:"Carrier Screening",color:pink,icon:"👶",
-   what:"Saliva screening for 68+ hereditary conditions — cystic fibrosis, sickle cell, SMA, Tay-Sachs, and more."},
-  {name:"Pharmacogenomics™",subtitle:"PGx – Medication Optimization",color:green,icon:"💊",
-   what:"Identifies how a patient's genes affect drug metabolism across cardiovascular, psych, pain/neuro, and other panels."},
-  {name:"Envisage GeneID™",subtitle:"NIPT – Prenatal Screening",color:GOLD,icon:"🤰",
-   what:"Non-invasive prenatal screening for common chromosomal conditions from a single blood draw at 10+ weeks."},
+   what:"A simple mouth-rinse test that screens for 62+ recessive conditions, including cystic fibrosis, sickle cell, SMA, and Tay-Sachs.",
+   who:"Any patient of reproductive age planning a family now or in the future — Female 18–50, Male 18–55 — or currently pregnant.",
+   why:"Up to 1 in 4 people are carriers, and about 80% of recessive diseases occur in families with no known history. ACOG and ACMG recommend carrier screening for ALL reproductive-age patients.",
+   stats:["62+ recessive conditions screened","1 in 4 are silent carriers","80% have no family history","Self-pay: $249"],
+   key:"1 in 4 patients are carriers and have no idea. The test helps them avoid unknowingly passing a serious disease to their children — and most insurers cover it for reproductive-age patients.",
+   next:"If positive: partner testing is recommended, plus referral to genetic counseling and a discussion of reproductive options."},
+  {name:"Pharmacogenomics™",subtitle:"PGx — Medication Optimization",color:green,icon:"💊",
+   what:"Shows how a patient's genes affect the way they metabolize medications. Results cover 200+ medications across cardiovascular, psych, pain/neuro, and more.",
+   who:"Patients on chronic or multiple medications, those experiencing side effects or poor response, or anyone starting a new medication who takes a qualifying drug and has a related diagnosis.",
+   why:"Most people metabolize at least some drugs differently than 'normal,' which can mean side effects or reduced effectiveness. PGx helps providers choose the safest, most effective drug and dose.",
+   stats:["Covers 200+ medications","FDA & CPIC guided","Reports are lifelong","Self-pay: $300"],
+   key:"PGx gives a lifelong report. Whenever a new medication is needed, the provider already knows which options are safest and most effective for that patient's body.",
+   next:"Providers may adjust the dose, switch medication, or monitor more closely. Medicare patients receive an automatic pharmacist referral."},
+  {name:"Envisage GeneID™",subtitle:"NIPT — Prenatal Screening",color:GOLD,icon:"🤰",
+   what:"A non-invasive prenatal blood test that screens for common chromosomal conditions (trisomies 13, 18, 21) and can determine the baby's sex.",
+   who:"All pregnant patients from 10 weeks — ACOG recommends NIPT be offered to every pregnant patient regardless of age or baseline risk.",
+   why:"ACOG, SMFM, and ISPD recommend cfDNA screening as a primary test offered to all pregnant women — it's safe, early, and reliable.",
+   stats:["Results in 3–7 days","From 10 weeks gestation","Single blood draw","Self-pay: $300"],
+   key:"One simple blood draw gives expecting parents early, reliable information — and reduces the need for invasive testing. We verify insurance before running anything.",
+   next:"Low-risk results are reassuring; high-risk results are not a diagnosis and are followed with confirmatory testing and counseling."},
   {name:"Xenome™",subtitle:"Whole Exome Sequencing",color:orange,icon:"🔬",
-   what:"Analyzes ~20,000 protein-coding genes; solo, duo, or trio analysis for rare and undiagnosed conditions."},
+   what:"Analyzes all ~20,000 protein-coding genes. Available as solo, duo, or trio analysis.",
+   who:"Pediatric patients with autism or epilepsy.",
+   why:"For children with autism or epilepsy, a genetic diagnosis can guide treatment, prognosis, and family planning. Trio analysis (patient + both parents) increases diagnostic yield by 15–20%.",
+   stats:["~20,000 genes analyzed","Trio boosts yield 15–20%","ACMG-supported","Focus: pediatric autism & epilepsy"],
+   key:"For children with autism or epilepsy, Xenome can provide answers that guide the treatment path forward — in a single test.",
+   next:"Results guide diagnosis and management; genetic counseling is coordinated for significant findings."},
 ];
 
 function AboutRole({setTab}) {
@@ -158,20 +183,41 @@ function InterviewProcess() {
 }
 
 function Products() {
+  const [open,setOpen]=useState(null);
   return (
     <div style={{maxWidth:860,margin:"0 auto",padding:"32px 20px"}}>
       <h2 style={{color:NAVY,marginBottom:4}}>Our Products</h2>
-      <p style={{color:"#5a7a7a",fontSize:13,marginBottom:18}}>GeneID offers 5 genetic testing product lines. Here's a high-level overview — you'll go deeper during the interview process.</p>
+      <p style={{color:"#5a7a7a",fontSize:13,marginBottom:18}}>GeneID's five genetic testing lines. Tap any test for what it does, who qualifies, why it matters, and the key talking points — you'll be expected to speak to these.</p>
       {products.map((p,i)=>(
         <div key={i} style={{background:WHITE,borderRadius:12,marginBottom:12,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.07)"}}>
-          <div style={{padding:"16px 18px",borderLeft:`6px solid ${p.color}`}}>
-            <div style={{display:"flex",alignItems:"center",marginBottom:6,flexWrap:"wrap"}}>
+          <div onClick={()=>setOpen(open===i?null:i)} style={{padding:"16px 18px",borderLeft:`6px solid ${p.color}`,cursor:"pointer"}}>
+            <div style={{display:"flex",alignItems:"center",flexWrap:"wrap"}}>
               <span style={{fontSize:20}}>{p.icon}</span>
               <span style={{fontWeight:800,fontSize:15,color:p.color,marginLeft:10}}>{p.name}</span>
               <span style={{color:"#777",fontSize:12,marginLeft:8}}>{p.subtitle}</span>
+              <span style={{marginLeft:"auto",color:p.color,fontSize:16}}>{open===i?"▲":"▼"}</span>
             </div>
-            <div style={{fontSize:13,color:"#444",lineHeight:1.5}}>{p.what}</div>
+            <div style={{fontSize:13,color:"#444",lineHeight:1.5,marginTop:6}}>{p.what}</div>
           </div>
+          {open===i&&(
+            <div style={{padding:"2px 18px 18px",borderTop:"1px solid #f0f4f3"}}>
+              {[["Who it's for",p.who],["Why it matters",p.why],["Next steps",p.next]].map(([h,txt])=>(
+                <div key={h} style={{marginTop:14}}>
+                  <div style={{fontWeight:700,color:NAVY,fontSize:11,textTransform:"uppercase",letterSpacing:1,marginBottom:4}}>{h}</div>
+                  <div style={{fontSize:13,color:"#3a5a5a",lineHeight:1.6}}>{txt}</div>
+                </div>
+              ))}
+              <div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:14}}>
+                {p.stats.map((s,j)=>(
+                  <span key={j} style={{background:`${p.color}18`,color:p.color,fontSize:11,fontWeight:700,padding:"4px 10px",borderRadius:20}}>{s}</span>
+                ))}
+              </div>
+              <div style={{marginTop:14,background:LG,borderRadius:8,padding:"12px 14px",borderLeft:`3px solid ${p.color}`}}>
+                <div style={{fontWeight:700,color:NAVY,fontSize:11,textTransform:"uppercase",letterSpacing:1,marginBottom:4}}>Key point</div>
+                <div style={{fontSize:13,color:"#3a5a5a",lineHeight:1.6,fontStyle:"italic"}}>“{p.key}”</div>
+              </div>
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -186,7 +232,7 @@ function KPIs() {
       <div style={{background:`linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,borderRadius:14,padding:"20px 26px",marginBottom:20}}>
         <div style={{color:GOLD,fontWeight:800,fontSize:15,marginBottom:12}}>Activity Targets</div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(160px,1fr))",gap:10}}>
-          {[["20–25","In-person visits / week"],["120–150","Outreach touches / 45 days"],["25–35","Conversations / 45 days"],["10–15","Demos / 45 days"],["1–2","Accounts closed / 45 days"],["< 45 days","Target ramp: first account"]].map(([val,label])=>(
+          {[["10","In-person visits / day"],["120–150","Outreach touches / 45 days"],["25–35","Conversations / 45 days"],["10–15","Demos / week"],["1–2","Accounts closed / 45 days"],["< 45 days","Target ramp: first account"]].map(([val,label])=>(
             <div key={label} style={{background:"rgba(255,255,255,0.1)",borderRadius:10,padding:"12px 14px",textAlign:"center"}}>
               <div style={{color:GOLD,fontWeight:900,fontSize:22}}>{val}</div>
               <div style={{color:"rgba(255,255,255,0.75)",fontSize:11,marginTop:3}}>{label}</div>
