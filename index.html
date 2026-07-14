@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>GeneID GTS Candidate Hub</title>
+<title>GeneID Candidate Hub</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Segoe UI',sans-serif;background:#f7fafa;min-height:100vh}
@@ -16,2192 +17,343 @@
   ::-webkit-scrollbar-thumb{background:#0a7c6e55;border-radius:3px}
   table{border-collapse:collapse;width:100%}
   pre{white-space:pre-wrap;font-family:'Segoe UI',sans-serif}
-  /* ── Mobile responsiveness ── */
-  @media (max-width:680px){
-    /* collapse hardcoded two-column grids to a single column */
-    [style*="1fr 1fr"]{grid-template-columns:1fr !important;}
-    /* trim oversized section paddings so content isn't squeezed */
-    [style*="32px 20px"]{padding:22px 15px !important;}
-    [style*="40px 44px"]{padding:26px 20px !important;}
-    [style*="34px 38px"]{padding:24px 20px !important;}
-    [style*="28px 34px"]{padding:22px 20px !important;}
-    [style*="20px 26px"]{padding:18px 16px !important;}
-    [style*="22px 28px"]{padding:18px 18px !important;}
-    [style*="20px 24px"]{padding:16px 16px !important;}
-    [style*="18px 22px"]{padding:15px 16px !important;}
-    /* cap large hero headings */
-    h1{font-size:25px !important;line-height:1.2 !important;}
-    h2{font-size:20px !important;}
-  }
 </style>
 </head>
 <body>
 <div id="root"></div>
-<script>
-const {
-  useState,
-  useEffect
-} = React;
-function useIsMobile(bp) {
-  const q = bp || 760;
-  const [m, setM] = useState(typeof window !== "undefined" && window.innerWidth <= q);
-  useEffect(() => {
-    const on = () => setM(window.innerWidth <= q);
-    on();
-    window.addEventListener("resize", on);
-    return () => window.removeEventListener("resize", on);
-  }, [q]);
-  return m;
-}
-const TEAL = "#0a7c6e",
-  TEAL_DARK = "#065a50",
-  TEAL_LIGHT = "#e6f4f1",
-  TEAL_MID = "#14a896",
-  NAVY = "#0d2b3e",
-  GOLD = "#f0a500",
-  WHITE = "#ffffff",
-  LG = "#f7fafa",
-  purple = "#5a3e8e",
-  pink = "#b5436a",
-  green = "#2d7a4f",
-  orange = "#c05000";
-const tabs = [{
-  id: "about",
-  label: "About the Role",
-  icon: "🎯"
-}, {
-  id: "process",
-  label: "Interview Process",
-  icon: "📋"
-}, {
-  id: "tests",
-  label: "The Tests",
-  icon: "🧬"
-}, {
-  id: "qualify",
-  label: "Who Qualifies",
-  icon: "🩺"
-}, {
-  id: "conversation",
-  label: "Patient Conversation",
-  icon: "💬"
-}, {
-  id: "day",
-  label: "A Day as a GTS",
-  icon: "🔄"
-}, {
-  id: "goodtest",
-  label: "The Good-Test Standard",
-  icon: "✅"
-}, {
-  id: "objections",
-  label: "Patient Objections",
-  icon: "🛡️"
-}, {
-  id: "kpis",
-  label: "Expectations",
-  icon: "📊"
-}, {
-  id: "compliance",
-  label: "Compliance",
-  icon: "⚖️"
-}, {
-  id: "whygeneid",
-  label: "Why GeneID",
-  icon: "⭐"
-}, {
-  id: "numbers",
-  label: "Know Your Numbers",
-  icon: "🎓"
-}];
-const tests = [{
-  name: "PrevenTest™",
-  subtitle: "Hereditary Cancer Risk",
-  color: purple,
-  icon: "🎗️",
-  who: "Patients with a personal or family history of breast, ovarian, pancreatic, colorectal, endometrial, prostate, or stomach cancer, or melanoma — or a known BRCA / Lynch mutation in the family.",
-  what: "Screens 36+ genes for inherited mutations linked to 8 types of solid-tumor cancer.",
-  why: "Up to 10% of cancers are hereditary, yet fewer than 20% of eligible patients are ever tested. A positive result isn't a cancer diagnosis — it means the patient and provider can act early with enhanced screening and prevention.",
-  stats: ["36+ genes screened", "Up to 10% of cancers are hereditary", "1 in 279 carry a BRCA mutation", "Self-pay: $999"],
-  key: "A positive result lets a patient act early. For BRCA carriers, preventive steps can reduce breast cancer risk by up to 95% and ovarian by up to 90% — and it flags risk for their whole family.",
-  next: "Genetic counseling, coordinated by GeneID, plus enhanced screening and strong encouragement to have relatives tested."
-}, {
-  name: "NewbornGeneID™",
-  subtitle: "Carrier Screening",
-  color: pink,
-  icon: "👶",
-  who: "Any patient of reproductive age planning a family now or in the future — Female 18–50, Male 18–55 — or currently pregnant.",
-  what: "A simple mouth-rinse test that screens for 62+ recessive conditions, including cystic fibrosis, sickle cell, SMA, and Tay-Sachs.",
-  why: "Up to 1 in 4 people are carriers, and about 80% of recessive diseases occur in families with no known history. ACOG and ACMG recommend carrier screening for ALL reproductive-age patients.",
-  stats: ["62+ recessive conditions screened", "1 in 4 are silent carriers", "80% have no family history", "Self-pay: $249"],
-  key: "1 in 4 patients are carriers and have no idea. The test helps them avoid unknowingly passing a serious disease to their children — and most insurers cover it for reproductive-age patients.",
-  next: "If positive: partner testing is recommended, plus referral to genetic counseling and a discussion of reproductive options."
-}, {
-  name: "Pharmacogenomics™",
-  subtitle: "PGx — Medication Optimization",
-  color: green,
-  icon: "💊",
-  who: "Patients on chronic or multiple medications, those experiencing side effects or poor response, or anyone starting a new medication who takes a qualifying drug and has a related diagnosis.",
-  what: "Shows how a patient's genes affect the way they metabolize medications. Results cover 200+ medications across cardiovascular, psych, pain/neuro, and more.",
-  why: "Most people metabolize at least some drugs differently than 'normal,' which can mean side effects or reduced effectiveness. PGx helps providers choose the safest, most effective drug and dose.",
-  stats: ["Covers 200+ medications", "FDA & CPIC guided", "Reports are lifelong", "Self-pay: $300"],
-  key: "PGx gives a lifelong report. Whenever a new medication is needed, the provider already knows which options are safest and most effective for that patient's body.",
-  next: "Providers may adjust the dose, switch medication, or monitor more closely. Medicare patients receive an automatic pharmacist referral."
-}, {
-  name: "Envisage GeneID™",
-  subtitle: "NIPT — Prenatal Screening",
-  color: GOLD,
-  icon: "🤰",
-  who: "All pregnant patients from 10 weeks — ACOG recommends NIPT be offered to every pregnant patient regardless of age or baseline risk.",
-  what: "A non-invasive prenatal blood test that screens for common chromosomal conditions (trisomies 13, 18, 21) and can determine the baby's sex.",
-  why: "ACOG, SMFM, and ISPD recommend cfDNA screening as a primary test offered to all pregnant women — it's safe, early, and reliable.",
-  stats: ["Results in 3–7 days", "From 10 weeks gestation", "Single blood draw", "Self-pay: $300"],
-  key: "One simple blood draw gives expecting parents early, reliable information — and reduces the need for invasive testing. We verify insurance before running anything.",
-  next: "Low-risk results are reassuring; high-risk results are not a diagnosis and are followed with confirmatory testing and counseling."
-}, {
-  name: "Xenome™",
-  subtitle: "Whole Exome Sequencing",
-  color: orange,
-  icon: "🔬",
-  who: "Pediatric patients with autism or epilepsy.",
-  what: "Analyzes all ~20,000 protein-coding genes. Available as solo, duo, or trio analysis.",
-  why: "For children with autism or epilepsy, a genetic diagnosis can guide treatment, prognosis, and family planning. Trio analysis (patient + both parents) increases diagnostic yield by 15–20%.",
-  stats: ["~20,000 genes analyzed", "Trio boosts yield 15–20%", "ACMG-supported", "Focus: pediatric autism & epilepsy"],
-  key: "For children with autism or epilepsy, Xenome can provide answers that guide the treatment path forward — in a single test.",
-  next: "Results guide diagnosis and management; genetic counseling is coordinated for significant findings."
-}];
-const objections = [{
-  q: '"How does this help my family?"',
-  tag: "PrevenTest",
-  a: "If you carry a mutation, your family members — especially your children — may be at risk too. Your results can help protect them through earlier screenings and preventive care."
-}, {
-  q: '"Is this really necessary?"',
-  tag: "PrevenTest",
-  a: "More than half of cancer deaths can be prevented, and understanding your genetic risk is one way to help. It lets your doctor create a personalized plan to reduce your risk or catch cancer earlier, when it's most treatable."
-}, {
-  q: '"Why hasn\'t my doctor offered this before?"',
-  tag: "PrevenTest",
-  a: "Genetic testing is still underutilized — even though it's important enough that insurance is required to cover it, usually with no out-of-pocket cost. Your provider partnered with us to help close that gap."
-}, {
-  q: '"I don\'t have a family history of genetic conditions."',
-  tag: "Carrier",
-  a: "That's exactly why carrier screening matters. About 80% of recessive diseases occur in families with no known history. Often there are no signs — the only way to know is through testing."
-}, {
-  q: '"Why should I do this if I feel fine?"',
-  tag: "Carrier",
-  a: "Carrier status doesn't affect your health, but it tells you whether you could pass a serious condition to your children. It's peace of mind and a chance to plan ahead for your family."
-}, {
-  q: '"Isn\'t this only for certain ethnic groups?"',
-  tag: "Carrier",
-  a: "While some conditions are more common in certain groups, carrier screening is recommended for everyone. Many serious conditions can affect people of any background."
-}, {
-  q: '"I\'m not on a lot of medications, why would I do this?"',
-  tag: "PGx",
-  a: "That actually makes this the perfect time. PGx gives a lifelong report — so whenever a new medication is needed, your doctor already knows which options are safest and most effective for your body."
-}, {
-  q: '"Can\'t my doctor figure this out without genetic testing?"',
-  tag: "PGx",
-  a: "Your doctor uses every tool available to personalize your care. PGx adds an extra layer — it reveals how your body is genetically wired to respond to medications, which can't be seen from symptoms or labs alone."
-}, {
-  q: '"What if this costs me money?"',
-  tag: "All Tests",
-  a: "We always verify your insurance before running the test, and most patients have no out-of-pocket cost. If there's ever an issue, we contact you first — no surprise bills."
-}, {
-  q: '"What about privacy or discrimination?"',
-  tag: "All Tests",
-  a: "Your privacy is protected by federal law. The Genetic Information Nondiscrimination Act (GINA) makes it illegal for health insurers or employers to discriminate based on your genetic information."
-}, {
-  q: '"I already did 23andMe / Ancestry."',
-  tag: "All Tests",
-  a: "Those are great for ancestry, but they don't meet medical standards for cancer-risk or carrier screening. Our test is a clinical-grade analysis of the key genes that impact your care."
-}];
-const dayer = [{
-  n: "1",
-  title: "Get the Schedule",
-  color: TEAL,
-  items: ["Obtain a copy of the office schedule each morning", "Identify patients with your in-network insurances", "Prepare a list of screenable patients before clinic starts — arriving early is okay"]
-}, {
-  n: "2",
-  title: "Set Up Your Home Base",
-  color: GOLD,
-  items: ["Introduce yourself to staff (MAs & office manager) and build the relationship", "Set up a spot where you can see patients arrive and get called back for vitals", "Keep your DNA collection kits organized and stocked"]
-}, {
-  n: "3",
-  title: "Screen the Patient",
-  color: "#2980b9",
-  items: ["After vitals are done and the patient is in the exam room, introduce yourself", "Explain you work with the doctor doing preventative genetic testing — follow the script!", "Use GetGeneID medical criteria screening to determine medical necessity"]
-}, {
-  n: "4",
-  title: "Collect the Sample",
-  color: purple,
-  items: ["Wear gloves; offer hand sanitizer before and after consent", "30-second Scope® mouthwash swish — no blood draw (≥10ml in the tube)", "Label each tube: name, DOB, collection date, test type"]
-}, {
-  n: "5",
-  title: "Document",
-  color: TEAL_DARK,
-  items: ["Ensure the requisition is filled out and digitally signed by the provider", "Confirm consent is e-signed and dated, and insurance is captured", "Ask staff to add the recommended language to the chart that genetic testing was ordered"]
-}, {
-  n: "6",
-  title: "Ship & Log",
-  color: "#c0392b",
-  items: ["Print labels (Dymo), bag samples in biohazard bags, ship via UPS Lab Pak", "Update case managers on any medical-record or signature delays", "Update the Daily Test Log every day"]
-}];
-const goodTest = ["Comes from an in-network insurance", "Meets medical necessity (cancer history, or reproductive age and able to have children)", "Requisition filled out, signed by the doctor/NP/PA, with the correct diagnosis codes", "Consent form electronically signed and dated", "Insurance card (front & back) captured, or demographic sheet attached in GetGeneID", "Medical notes stating genetic testing was ordered uploaded into GetGeneID", "Sample labeled with patient name, DOB, and collection date — all matching exactly"];
-const expectations = ["Align your hours with the official office schedule", "Never conduct screenings without a provider present", "Wear scrubs daily to maintain a professional appearance", "Sign in and out of BambooHR daily for accurate attendance", "Screen all potential patients thoroughly", "Complete every section of the Excel Test Log daily", "Keep case managers informed promptly about any delays", "Use 'Reply all' on emails to keep communication clear", "Return test corrections within 48 hours", "Submit as many good tests as possible that meet national guidelines and insurance criteria"];
-const complianceItems = [{
-  icon: "⚖️",
-  title: "Full Regulatory Compliance",
-  desc: "GeneID complies with all federal, state, and local healthcare laws, including Anti-Kickback, Stark, and HIPAA. There is a zero-tolerance policy for violations."
-}, {
-  icon: "🚫",
-  title: "No Incentives, Ever",
-  desc: "We do not offer payments or incentives to physicians, office staff, or patients. Never alter or falsify patient information to qualify someone — the OIG actively monitors for fraud."
-}, {
-  icon: "✅",
-  title: "Verification-First",
-  desc: "Only tests that meet medical necessity and are approved by insurance are run. We never run a test without approval or patient consent."
-}, {
-  icon: "🔒",
-  title: "Protect PHI",
-  desc: "Communicate about patients digitally using initials + DOB or a Patient ID — never full names. No PHI from personal devices. All PHI is sent via Virtru encrypted email."
-}, {
-  icon: "🩺",
-  title: "Stay in Your Lane",
-  desc: "As a GTS, your role is to conduct testing. You never personally deliver lab results or discuss results with the patient — that's the provider's role."
-}, {
-  icon: "🛡️",
-  title: "GINA Protection",
-  desc: "The Genetic Information Nondiscrimination Act makes it illegal for health insurers or employers to use genetic results against a patient. This is a key reassurance for patients."
-}];
-const whyPoints = [{
-  icon: "🔬",
-  title: "Gold-Standard Lab",
-  desc: "CLIA-certified, CAP-accredited, CMS-recognized molecular lab specializing in Next Generation Sequencing."
-}, {
-  icon: "👨‍⚕️",
-  title: "World-Class Science",
-  desc: "Scientific Director Dr. Daniel Cohen is double board-certified in OB/GYN and Genetics, with post-doctoral training at Johns Hopkins."
-}, {
-  icon: "🎯",
-  title: "Real Autonomy",
-  desc: "You own the screening process inside your practice — you're a trusted part of the care team, not a typical MA."
-}, {
-  icon: "🤝",
-  title: "Full Support",
-  desc: "Field-based, but never alone: on-site training plus full support from your manager and directly from the lab."
-}, {
-  icon: "🧪",
-  title: "30-Second Collection",
-  desc: "Most testing is a simple Scope® mouthwash rinse — no blood draw, no pain, no lab visit for the patient."
-}, {
-  icon: "💻",
-  title: "Smart Screening Tools",
-  desc: "GetGeneID has NCCN, ACOG, and FDA/CPIC criteria built in, so eligibility isn't guesswork."
-}, {
-  icon: "❤️",
-  title: "Meaningful Impact",
-  desc: "Every good test can change a patient's life — and their family's — by catching risk early."
-}, {
-  icon: "🧬",
-  title: "Full Test Menu",
-  desc: "Hereditary cancer, carrier screening, PGx, NIPT, and whole exome — one program for the whole practice."
-}];
-const numbers = [{
-  q: "How many people are carriers of an inherited genetic disease?",
-  a: "Up to 1 in 4 (25%)."
-}, {
-  q: "What % of recessive diseases occur in families with NO known family history?",
-  a: "About 80%."
-}, {
-  q: "What share of cancers are hereditary?",
-  a: "Up to 10% — yet fewer than 20% of eligible patients are tested."
-}, {
-  q: "How many people carry a BRCA1 or BRCA2 mutation?",
-  a: "About 1 in 279 — most are unaware."
-}, {
-  q: "How much can preventive steps reduce risk for a BRCA carrier?",
-  a: "Up to 95% for breast cancer and up to 90% for ovarian cancer."
-}, {
-  q: "What is the lifetime colorectal cancer risk with Lynch syndrome?",
-  a: "Up to 80%."
-}, {
-  q: "How early can the Envisage NIPT be done?",
-  a: "As early as 10 weeks of pregnancy."
-}, {
-  q: "How long is the collection for most GeneID tests?",
-  a: "A 30-second Scope® mouthwash rinse — no blood draw."
-}];
+<script type="text/babel">
+const {useState} = React;
 
-// ── COMPONENTS ──
+const TEAL="#0a7c6e",TEAL_DARK="#065a50",TEAL_LIGHT="#e6f4f1",TEAL_MID="#14a896",
+      NAVY="#0d2b3e",GOLD="#f0a500",WHITE="#ffffff",LG="#f7fafa",
+      purple="#5a3e8e",pink="#b5436a",green="#2d7a4f",orange="#c05000";
+const LOGO="data:image/webp;base64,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";
 
-function AboutRole() {
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 860,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: `linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,
-      borderRadius: 16,
-      padding: "40px 44px",
-      marginBottom: 28
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      fontWeight: 700,
-      letterSpacing: 3,
-      color: GOLD,
-      textTransform: "uppercase",
-      marginBottom: 10
-    }
-  }, "Now Hiring"), /*#__PURE__*/React.createElement("h1", {
-    style: {
-      fontSize: 36,
-      fontWeight: 900,
-      color: WHITE,
-      margin: "0 0 14px",
-      lineHeight: 1.15
-    }
-  }, "Genetic Testing", /*#__PURE__*/React.createElement("br", null), "Specialist (GTS)"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "rgba(255,255,255,0.75)",
-      fontSize: 15,
-      maxWidth: 520,
-      lineHeight: 1.7,
-      margin: "0 0 24px"
-    }
-  }, "Patient-facing. Detail-driven. Built for people who love healthcare and want real autonomy."), /*#__PURE__*/React.createElement("a", {
-    href: "mailto:careers@geneidlab.com",
-    style: {
-      display: "inline-block",
-      background: GOLD,
-      color: NAVY,
-      fontWeight: 800,
-      fontSize: 14,
-      padding: "11px 24px",
-      borderRadius: 10,
-      textDecoration: "none"
-    }
-  }, "Apply Now \u2192 careers@geneidlab.com")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#fff8e0",
-      border: `2px solid ${GOLD}`,
-      borderRadius: 14,
-      padding: "22px 28px",
-      marginBottom: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 17,
-      marginBottom: 12
-    }
-  }, "\uD83C\uDFAF What the Role Is"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 14,
-      color: "#3a3a2a",
-      lineHeight: 1.8,
-      marginBottom: 10
-    }
-  }, "As a Genetic Testing Specialist, you're embedded inside a physician's office as a trusted part of the care team. You work in the gap that already exists between the MA and the provider visit \u2014 screening patients with GetGeneID medical criteria screening to determine whether they meet medical necessity, collecting a simple mouthwash sample, and making sure everything is documented correctly."), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 14,
-      color: "#3a3a2a",
-      lineHeight: 1.8
-    }
-  }, "This is ", /*#__PURE__*/React.createElement("strong", null, "not a typical MA role"), ". You have real ownership of the screening process, and you're the face of GeneID in that office. It's a field-based position \u2014 but you're never alone, with on-site training plus full support from your manager and the lab.")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 14,
-      marginBottom: 22
-    }
-  }, [{
-    icon: "❤️",
-    title: "Patient-Facing Impact",
-    desc: "Every good test can catch hereditary risk early and change a patient's — and their family's — future."
-  }, {
-    icon: "🎯",
-    title: "Real Autonomy",
-    desc: "You own the screening process inside your practice and drive your own day."
-  }, {
-    icon: "📋",
-    title: "Detail & Documentation",
-    desc: "Accuracy matters: clean requisitions, consents, and samples make a 'good test.'"
-  }, {
-    icon: "🤝",
-    title: "Full Support",
-    desc: "On-site training, GetGeneID medical criteria screening, a Dymo label printer, DNA kits, and a manager + lab behind you."
-  }].map((c, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: "18px 20px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      borderLeft: `5px solid ${TEAL}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 26,
-      marginBottom: 8
-    }
-  }, c.icon), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 14,
-      marginBottom: 5
-    }
-  }, c.title), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "#4a6a6a",
-      lineHeight: 1.6
-    }
-  }, c.desc)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: "20px 24px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      marginBottom: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 15,
-      marginBottom: 14
-    }
-  }, "Role at a Glance"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))",
-      gap: 10,
-      marginBottom: 16
-    }
-  }, [["In-Office", "Embedded in the practice"], ["30-sec", "Mouthwash collection"], ["GetGeneID", "Medical-criteria screening"], ["Remote", "With full support"], ["Paid Training", "On-site & ongoing"]].map(([v, l]) => /*#__PURE__*/React.createElement("div", {
-    key: l,
-    style: {
-      background: TEAL_LIGHT,
-      borderRadius: 10,
-      padding: "12px 14px",
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 900,
-      color: TEAL_DARK,
-      fontSize: 18
-    }
-  }, v), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      color: "#444",
-      marginTop: 2
-    }
-  }, l)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 10,
-      padding: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: TEAL_DARK,
-      fontSize: 12,
-      marginBottom: 6
-    }
-  }, "\uD83E\uDDF0 TOOLS PROVIDED"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.7
-    }
-  }, "GetGeneID medical criteria screening \xB7 Dymo label printer \xB7 DNA collection kits \xB7 patient education materials \xB7 on-site training")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 10,
-      padding: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: TEAL_DARK,
-      fontSize: 12,
-      marginBottom: 6
-    }
-  }, "\uD83C\uDFE5 BENEFITS"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.7
-    }
-  }, "Medical \xB7 dental \xB7 vision \xB7 life insurance \xB7 401(k) \xB7 paid training")))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: NAVY,
-      borderRadius: 12,
-      padding: "22px 28px",
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: GOLD,
-      fontWeight: 800,
-      fontSize: 16,
-      marginBottom: 6
-    }
-  }, "Ready to Apply?"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "rgba(255,255,255,0.75)",
-      fontSize: 13,
-      marginBottom: 14
-    }
-  }, "Send your resume and a brief note on your background."), /*#__PURE__*/React.createElement("a", {
-    href: "mailto:careers@geneidlab.com",
-    style: {
-      display: "inline-block",
-      background: GOLD,
-      color: NAVY,
-      fontWeight: 800,
-      fontSize: 14,
-      padding: "10px 24px",
-      borderRadius: 10,
-      textDecoration: "none"
-    }
-  }, "careers@geneidlab.com"), /*#__PURE__*/React.createElement("a", {
-    href: "https://app.hellosign.com/s/CWmexikX",
-    target: "_blank",
-    rel: "noopener noreferrer",
-    style: {
-      display: "inline-block",
-      background: TEAL_MID,
-      color: NAVY,
-      fontWeight: 800,
-      fontSize: 14,
-      padding: "10px 24px",
-      borderRadius: 10,
-      textDecoration: "none",
-      marginLeft: 10
-    }
-  }, "Employee Application →")));
+const tabs=[
+  {id:"about",label:"About the Role",icon:"🎯"},
+  {id:"process",label:"Interview Process",icon:"📋"},
+  {id:"products",label:"Products",icon:"🧬"},
+  {id:"kpis",label:"KPIs & Expectations",icon:"📊"},
+  {id:"whygeneid",label:"Why GeneID",icon:"⭐"},
+];
+
+const products=[
+  {name:"PrevenTest™",subtitle:"Hereditary Cancer Risk",color:purple,icon:"🎗️",
+   what:"Screens 36+ genes for inherited mutations linked to 8 types of solid-tumor cancer.",
+   who:"Patients with a personal or family history of breast, ovarian, pancreatic, colorectal, endometrial, prostate, or stomach cancer, or melanoma — or a known BRCA / Lynch mutation in the family.",
+   why:"Up to 10% of cancers are hereditary, yet fewer than 20% of eligible patients are ever tested. A positive result isn't a cancer diagnosis — it means the patient and provider can act early with enhanced screening and prevention.",
+   stats:["36+ genes screened","Up to 10% of cancers are hereditary","1 in 279 carry a BRCA mutation","Self-pay: $999"],
+   key:"A positive result lets a patient act early. For BRCA carriers, preventive steps can reduce breast cancer risk by up to 95% and ovarian by up to 90% — and it flags risk for their whole family.",
+   next:"Genetic counseling, coordinated by GeneID, plus enhanced screening and strong encouragement to have relatives tested."},
+  {name:"NewbornGeneID™",subtitle:"Carrier Screening",color:pink,icon:"👶",
+   what:"A simple mouth-rinse test that screens for 62+ recessive conditions, including cystic fibrosis, sickle cell, SMA, and Tay-Sachs.",
+   who:"Any patient of reproductive age planning a family now or in the future — Female 18–50, Male 18–55 — or currently pregnant.",
+   why:"Up to 1 in 4 people are carriers, and about 80% of recessive diseases occur in families with no known history. ACOG and ACMG recommend carrier screening for ALL reproductive-age patients.",
+   stats:["62+ recessive conditions screened","1 in 4 are silent carriers","80% have no family history","Self-pay: $249"],
+   key:"1 in 4 patients are carriers and have no idea. The test helps them avoid unknowingly passing a serious disease to their children — and most insurers cover it for reproductive-age patients.",
+   next:"If positive: partner testing is recommended, plus referral to genetic counseling and a discussion of reproductive options."},
+  {name:"Pharmacogenomics™",subtitle:"PGx — Medication Optimization",color:green,icon:"💊",
+   what:"Shows how a patient's genes affect the way they metabolize medications. Results cover 200+ medications across cardiovascular, psych, pain/neuro, and more.",
+   who:"Patients on chronic or multiple medications, those experiencing side effects or poor response, or anyone starting a new medication who takes a qualifying drug and has a related diagnosis.",
+   why:"Most people metabolize at least some drugs differently than 'normal,' which can mean side effects or reduced effectiveness. PGx helps providers choose the safest, most effective drug and dose.",
+   stats:["Covers 200+ medications","FDA & CPIC guided","Reports are lifelong","Self-pay: $300"],
+   key:"PGx gives a lifelong report. Whenever a new medication is needed, the provider already knows which options are safest and most effective for that patient's body.",
+   next:"Providers may adjust the dose, switch medication, or monitor more closely. Medicare patients receive an automatic pharmacist referral."},
+  {name:"Envisage GeneID™",subtitle:"NIPT — Prenatal Screening",color:GOLD,icon:"🤰",
+   what:"A non-invasive prenatal blood test that screens for common chromosomal conditions (trisomies 13, 18, 21) and can determine the baby's sex.",
+   who:"All pregnant patients from 10 weeks — ACOG recommends NIPT be offered to every pregnant patient regardless of age or baseline risk.",
+   why:"ACOG, SMFM, and ISPD recommend cfDNA screening as a primary test offered to all pregnant women — it's safe, early, and reliable.",
+   stats:["Results in 3–7 days","From 10 weeks gestation","Single blood draw","Self-pay: $300"],
+   key:"One simple blood draw gives expecting parents early, reliable information — and reduces the need for invasive testing. We verify insurance before running anything.",
+   next:"Low-risk results are reassuring; high-risk results are not a diagnosis and are followed with confirmatory testing and counseling."},
+  {name:"Xenome™",subtitle:"Whole Exome Sequencing",color:orange,icon:"🔬",
+   what:"Analyzes all ~20,000 protein-coding genes. Available as solo, duo, or trio analysis.",
+   who:"Pediatric patients with autism or epilepsy.",
+   why:"For children with autism or epilepsy, a genetic diagnosis can guide treatment, prognosis, and family planning. Trio analysis (patient + both parents) increases diagnostic yield by 15–20%.",
+   stats:["~20,000 genes analyzed","Trio boosts yield 15–20%","ACMG-supported","Focus: pediatric autism & epilepsy"],
+   key:"For children with autism or epilepsy, Xenome can provide answers that guide the treatment path forward — in a single test.",
+   next:"Results guide diagnosis and management; genetic counseling is coordinated for significant findings."},
+];
+
+function AboutRole({setTab}) {
+  return (
+    <div style={{maxWidth:860,margin:"0 auto",padding:"32px 20px"}}>
+      <div style={{background:`linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,borderRadius:16,padding:"40px 44px",marginBottom:28}}>
+        <div style={{fontSize:11,fontWeight:700,letterSpacing:3,color:GOLD,textTransform:"uppercase",marginBottom:10}}>Now Hiring</div>
+        <h1 style={{fontSize:36,fontWeight:900,color:WHITE,margin:"0 0 14px",lineHeight:1.15}}>Sales Account Manager<br/>Genetic Testing</h1>
+        <p style={{color:"rgba(255,255,255,0.75)",fontSize:15,maxWidth:520,lineHeight:1.7,margin:"0 0 24px"}}>Field-driven. Relationship-first. Built for people who love healthcare.</p>
+        <a href="mailto:careers@geneidlab.com" style={{display:"inline-block",background:GOLD,color:NAVY,fontWeight:800,fontSize:14,padding:"11px 24px",borderRadius:10,textDecoration:"none"}}>Apply Now → careers@geneidlab.com</a>
+      </div>
+      <div style={{background:"#fff8e0",border:`2px solid ${GOLD}`,borderRadius:14,padding:"22px 28px",marginBottom:22}}>
+        <div style={{fontWeight:800,color:NAVY,fontSize:17,marginBottom:12}}>🚀 What Success Looks Like</div>
+        <p style={{fontSize:14,color:"#3a3a2a",lineHeight:1.8,marginBottom:10}}>This opportunity is designed for professionals who enjoy building relationships, creating opportunities, and making a meaningful impact in healthcare. From day one, you'll have the chance to connect with medical practices, introduce valuable solutions, and grow your territory.</p>
+        <p style={{fontSize:14,color:"#3a3a2a",lineHeight:1.8,marginBottom:10}}>Our goal is for new Sales Account Managers to <strong>secure their first account within 45 days</strong>, helping establish a strong foundation for long-term success. The people who excel in this role are naturally curious, confident in starting conversations, and comfortable engaging with everyone from office staff to physicians and healthcare leaders.</p>
+        <p style={{fontSize:14,color:"#3a3a2a",lineHeight:1.8}}>If you're driven by results, energized by meeting new people, and ready to take ownership of your success, you'll find tremendous opportunity here. 🚀</p>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:22}}>
+        {[{icon:"🤝",title:"Relationship-Driven",desc:"This role is built on in-person presence. Showing up is what builds trust and closes accounts."},{icon:"🎯",title:"Decision-Maker Access",desc:"You'll connect with practice managers, providers, and healthcare leadership."},{icon:"📈",title:"Pipeline Ownership",desc:"Consistent outreach, strong positioning, and the ability to close open doors."},{icon:"🏃",title:"Strong Ramp Support",desc:"You'll have training, tools, and leadership support from day one."}].map((c,i)=>(
+          <div key={i} style={{background:WHITE,borderRadius:12,padding:"18px 20px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)",borderLeft:`5px solid ${TEAL}`}}>
+            <div style={{fontSize:26,marginBottom:8}}>{c.icon}</div>
+            <div style={{fontWeight:800,color:NAVY,fontSize:14,marginBottom:5}}>{c.title}</div>
+            <div style={{fontSize:13,color:"#4a6a6a",lineHeight:1.6}}>{c.desc}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{background:NAVY,borderRadius:12,padding:"22px 28px",textAlign:"center"}}>
+        <div style={{color:GOLD,fontWeight:800,fontSize:16,marginBottom:6}}>Ready to Apply?</div>
+        <div style={{color:"rgba(255,255,255,0.75)",fontSize:13,marginBottom:14}}>Send your resume and a brief note on your background.</div>
+        <a href="mailto:careers@geneidlab.com" style={{display:"inline-block",background:GOLD,color:NAVY,fontWeight:800,fontSize:14,padding:"10px 24px",borderRadius:10,textDecoration:"none"}}>careers@geneidlab.com</a>
+      </div>
+    </div>
+  );
 }
+
+function HubSpotForm() {
+  React.useEffect(()=>{
+    const SRC="https://js.hsforms.net/forms/embed/22152531.js";
+    const prev=document.getElementById("hs-embed-loader");
+    if(prev) prev.remove();
+    const s=document.createElement("script");
+    s.id="hs-embed-loader";
+    s.src=SRC;
+    document.body.appendChild(s);
+  },[]);
+  return <div className="hs-form-frame" data-region="na1" data-form-id="798aea8b-002b-4345-9c6f-6792eb595c09" data-portal-id="22152531"></div>;
+}
+
 function InterviewProcess() {
-  const [open, setOpen] = useState(0);
-  const steps = [{
-    n: "1",
-    label: "Recruiting Call",
-    color: TEAL,
-    desc: "An initial conversation with a member of the recruiting team.",
-    prep: ["Know your healthcare or patient-facing background", "Understand GeneID and the GTS role at a high level", "Have a clear answer for why this role interests you", "Come with questions — this is a two-way conversation"]
-  }, {
-    n: "2",
-    label: "Interview with the Area Manager (Teams)",
-    color: purple,
-    desc: "A Teams interview coordinated by your recruiter.",
-    prep: ["Be ready to talk through how you'd handle a busy clinic day", "Show comfort talking to patients and building rapport with office staff", "Review The Tests and Patient Conversation tabs before this call", "Demonstrate attention to detail — accuracy is central to the role"]
-  }, {
-    n: "3",
-    label: "On-Site Visit with the Sales Account Manager",
-    color: orange,
-    desc: "The final stage: meet the Sales Account Manager at the physician's office to meet the providers and staff.",
-    prep: ["Dress professionally (scrubs are worn day-to-day in the role)", "Be warm and personable — you'll be meeting the practice's team", "Ask about the office's workflow and patient flow", "Show that you'll be a confident, value-adding part of their team"]
-  }];
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 860,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: `linear-gradient(135deg,${NAVY} 0%,#1a3a50 100%)`,
-      borderRadius: 14,
-      padding: "28px 34px",
-      marginBottom: 24
-    }
-  }, /*#__PURE__*/React.createElement("h1", {
-    style: {
-      fontSize: 28,
-      fontWeight: 900,
-      color: WHITE,
-      margin: "0 0 6px"
-    }
-  }, "Interview Process"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "rgba(255,255,255,0.7)",
-      fontSize: 13,
-      margin: 0
-    }
-  }, "Three stages. Use this hub to prepare \u2014 everything you need is here.")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#fff8e0",
-      border: `2px solid ${GOLD}`,
-      borderRadius: 12,
-      padding: "14px 20px",
-      marginBottom: 22
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: "#7a5500",
-      fontSize: 13
-    }
-  }, "\uD83D\uDCA1 Candidate Tip"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "#5a4000",
-      marginTop: 4,
-      lineHeight: 1.7
-    }
-  }, "Use every section of this hub to prepare \u2014 especially The Tests, Who Qualifies, Patient Conversation, and Know Your Numbers. Showing you've done your homework is exactly what GeneID values in a GTS.")), steps.map((step, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      marginBottom: 12,
-      overflow: "hidden",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.07)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    onClick: () => setOpen(open === i ? null : i),
-    style: {
-      padding: "16px 20px",
-      borderLeft: `6px solid ${step.color}`,
-      cursor: "pointer",
-      display: "flex",
-      alignItems: "center",
-      gap: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 38,
-      height: 38,
-      borderRadius: "50%",
-      background: step.color,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: WHITE,
-      fontWeight: 900,
-      fontSize: 16
-    }
-  }, step.n)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 14
-    }
-  }, step.label), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#7a9a9a",
-      marginTop: 2
-    }
-  }, step.desc)), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: step.color,
-      fontSize: 16
-    }
-  }, open === i ? "▲" : "▼")), open === i && /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: "14px 20px 18px",
-      borderTop: "1px solid #f0f4f3"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: NAVY,
-      fontSize: 12,
-      marginBottom: 8,
-      textTransform: "uppercase",
-      letterSpacing: 1
-    }
-  }, "How to Prepare"), step.prep.map((pt, j) => /*#__PURE__*/React.createElement("div", {
-    key: j,
-    style: {
-      display: "flex",
-      gap: 8,
-      marginBottom: 8,
-      fontSize: 13,
-      color: "#2c4040",
-      alignItems: "flex-start"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: step.color,
-      fontWeight: 700,
-      flexShrink: 0
-    }
-  }, "\u2192"), pt))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: NAVY,
-      borderRadius: 12,
-      padding: "20px 26px",
-      textAlign: "center",
-      marginTop: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: GOLD,
-      fontWeight: 800,
-      fontSize: 15,
-      marginBottom: 6
-    }
-  }, "Ready to get started?"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "rgba(255,255,255,0.7)",
-      fontSize: 13,
-      marginBottom: 12
-    }
-  }, "Send your resume and a brief note on your background:"), /*#__PURE__*/React.createElement("a", {
-    href: "mailto:careers@geneidlab.com",
-    style: {
-      display: "inline-block",
-      background: GOLD,
-      color: NAVY,
-      fontWeight: 800,
-      fontSize: 13,
-      padding: "10px 22px",
-      borderRadius: 10,
-      textDecoration: "none"
-    }
-  }, "careers@geneidlab.com"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "rgba(255,255,255,0.55)",
-      fontSize: 12,
-      margin: "16px 0 10px"
-    }
-  }, "Moving forward in the process? Complete your application:"), /*#__PURE__*/React.createElement("a", {
-    href: "https://app.hellosign.com/s/CWmexikX",
-    target: "_blank",
-    rel: "noopener noreferrer",
-    style: {
-      display: "inline-block",
-      background: TEAL_MID,
-      color: NAVY,
-      fontWeight: 800,
-      fontSize: 13,
-      padding: "10px 22px",
-      borderRadius: 10,
-      textDecoration: "none"
-    }
-  }, "Complete the Employee Application →")));
+  const [open,setOpen]=useState(null);
+  const steps=[
+    {n:"3",label:"Complete the Employee Application",color:GOLD,desc:"Fill out the standard GeneID employee application in full.",prep:["Complete the employee application","Have your full work history and employment dates ready"]},
+    {n:"4",label:"References + Final Interview — Jessica Subirats, RVP of Sales",color:orange,desc:"We contact your references, and once two positive checks are confirmed, Jessica Subirats emails you to schedule the final interview.",prep:["Provide two professional references who can speak to your field performance and ability to close","Once two positive reference checks are obtained, Jessica Subirats (RVP of Sales) will email you to schedule the final interview","The final interview is conducted remotely, directly with Jessica Subirats","Come ready to discuss how you'll generate your first opportunity and what a 45-day ramp looks like in practice"]},
+  ];
+  return (
+    <div style={{maxWidth:860,margin:"0 auto",padding:"32px 20px"}}>
+      <div style={{background:`linear-gradient(135deg,${NAVY} 0%,#1a3a50 100%)`,borderRadius:14,padding:"28px 34px",marginBottom:24}}>
+        <h1 style={{fontSize:28,fontWeight:900,color:WHITE,margin:"0 0 6px"}}>Interview Process</h1>
+        <p style={{color:"rgba(255,255,255,0.75)",fontSize:14,margin:0,lineHeight:1.6}}>Due to the high volume of candidates, we've adapted our hiring process. Here are the four steps — please complete them in order.</p>
+      </div>
+      <div style={{background:"#fff8e0",border:`2px solid ${GOLD}`,borderRadius:12,padding:"14px 20px",marginBottom:22}}>
+        <div style={{fontWeight:700,color:"#7a5500",fontSize:13}}>💡 Candidate Tip</div>
+        <div style={{fontSize:13,color:"#5a4000",marginTop:4,lineHeight:1.7}}>Start with the video below, then use the Products, Why GeneID, and KPIs tabs to prepare your self-assessment. The more specific and quantified your answers, the stronger your candidacy.</div>
+      </div>
+      <div style={{background:WHITE,borderRadius:16,padding:"22px 24px",marginBottom:14,boxShadow:"0 2px 8px rgba(0,0,0,0.06)",borderTop:`4px solid ${TEAL}`}}>
+        <div style={{fontWeight:800,color:NAVY,fontSize:18,marginBottom:4}}>🎥 Step 1: Watch the Video</div>
+        <div style={{fontSize:13,color:"#5a7a7a",marginBottom:14}}>A quick look at the Sales Account Manager role and what it's like to sell for GeneID.</div>
+        <div style={{position:"relative",paddingTop:"56.25%",borderRadius:12,overflow:"hidden",background:"#000"}}>
+          <iframe src="https://player.vimeo.com/video/1207827643?badge=0&autopause=0&player_id=0&app_id=58479" style={{position:"absolute",top:0,left:0,width:"100%",height:"100%",border:"none"}} frameBorder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerPolicy="strict-origin-when-cross-origin" title="Join GeneID: Transform Healthcare as a Sales Account Manager"/>
+        </div>
+      </div>
+      <div style={{background:WHITE,borderRadius:16,padding:"22px 24px",marginBottom:14,boxShadow:"0 2px 8px rgba(0,0,0,0.06)",borderTop:`4px solid ${purple}`}}>
+        <div style={{fontWeight:800,color:NAVY,fontSize:18,marginBottom:4}}>📝 Step 2: Complete Your Self-Assessment</div>
+        <div style={{fontSize:13,color:"#5a7a7a",marginBottom:16,lineHeight:1.6}}>Fill this out after watching the video above. Be specific — quantified answers stand out.</div>
+        <HubSpotForm/>
+      </div>
+      {steps.map((step,i)=>(
+        <div key={i} style={{background:WHITE,borderRadius:12,marginBottom:12,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.07)"}}>
+          <div onClick={()=>setOpen(open===i?null:i)} style={{padding:"16px 20px",borderLeft:`6px solid ${step.color}`,cursor:"pointer",display:"flex",alignItems:"center",gap:14}}>
+            <div style={{width:38,height:38,borderRadius:"50%",background:step.color,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+              <span style={{color:WHITE,fontWeight:900,fontSize:16}}>{step.n}</span>
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:800,color:NAVY,fontSize:14}}>{step.label}</div>
+              <div style={{fontSize:12,color:"#7a9a9a",marginTop:2}}>{step.desc}</div>
+            </div>
+            <span style={{color:step.color,fontSize:16}}>{open===i?"▲":"▼"}</span>
+          </div>
+          {open===i&&(
+            <div style={{padding:"14px 20px 18px",borderTop:"1px solid #f0f4f3"}}>
+              <div style={{fontWeight:700,color:NAVY,fontSize:12,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>How to Prepare</div>
+              {step.prep.map((pt,j)=>(
+                <div key={j} style={{display:"flex",gap:8,marginBottom:8,fontSize:13,color:"#2c4040",alignItems:"flex-start"}}>
+                  <span style={{color:step.color,fontWeight:700,flexShrink:0}}>→</span>{pt}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      <div style={{background:NAVY,borderRadius:12,padding:"20px 26px",textAlign:"center",marginTop:8}}>
+        <div style={{color:GOLD,fontWeight:800,fontSize:15,marginBottom:6}}>Ready to get started?</div>
+        <div style={{color:"rgba(255,255,255,0.7)",fontSize:13,marginBottom:12}}>Send your resume and a brief note on your background:</div>
+        <a href="mailto:careers@geneidlab.com" style={{display:"inline-block",background:GOLD,color:NAVY,fontWeight:800,fontSize:13,padding:"10px 22px",borderRadius:10,textDecoration:"none"}}>careers@geneidlab.com</a>
+      </div>
+    </div>
+  );
 }
-function Tests() {
-  const [expanded, setExpanded] = useState(0);
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 860,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "The 5 GeneID Tests"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 18
-    }
-  }, "For each test, know four things: what it does, who qualifies, the benefits, and the next steps. You'll be expected to speak to these."), tests.map((p, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      marginBottom: 12,
-      overflow: "hidden",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.07)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    onClick: () => setExpanded(expanded === i ? null : i),
-    style: {
-      padding: "14px 18px",
-      borderLeft: `6px solid ${p.color}`,
-      cursor: "pointer",
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 20
-    }
-  }, p.icon), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontWeight: 800,
-      fontSize: 15,
-      color: p.color,
-      marginLeft: 10
-    }
-  }, p.name), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "#777",
-      fontSize: 12,
-      marginLeft: 8
-    }
-  }, p.subtitle)), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: p.color,
-      fontSize: 16
-    }
-  }, expanded === i ? "▲" : "▼")), expanded === i && /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: "0 18px 18px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 10,
-      marginTop: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 8,
-      padding: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: p.color,
-      marginBottom: 5,
-      fontSize: 12
-    }
-  }, "\uD83E\uDE7A WHO QUALIFIES"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.5
-    }
-  }, p.who)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 8,
-      padding: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: p.color,
-      marginBottom: 5,
-      fontSize: 12
-    }
-  }, "\uD83D\uDD2C WHAT IT DOES"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.5
-    }
-  }, p.what))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 8,
-      padding: 12,
-      marginTop: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: p.color,
-      marginBottom: 4,
-      fontSize: 12
-    }
-  }, "\uD83D\uDCA1 WHY IT MATTERS"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.5
-    }
-  }, p.why)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 8,
-      padding: 12,
-      marginTop: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: p.color,
-      marginBottom: 4,
-      fontSize: 12
-    }
-  }, "\u27A1\uFE0F NEXT STEPS FOR THE PATIENT"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.5
-    }
-  }, p.next)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexWrap: "wrap",
-      gap: 6,
-      marginTop: 10
-    }
-  }, p.stats.map((s, j) => /*#__PURE__*/React.createElement("span", {
-    key: j,
-    style: {
-      background: TEAL_LIGHT,
-      color: TEAL_DARK,
-      fontSize: 11,
-      fontWeight: 600,
-      padding: "4px 10px",
-      borderRadius: 6
-    }
-  }, "\u2022 ", s))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 12,
-      background: "#fffbf0",
-      border: `1px solid ${GOLD}`,
-      borderRadius: 10,
-      padding: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: GOLD,
-      marginBottom: 6,
-      fontSize: 12
-    }
-  }, "\uD83C\uDFAF KEY MESSAGE FOR PATIENTS"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.6,
-      fontStyle: "italic"
-    }
-  }, "\"", p.key, "\""))))));
+
+function Products() {
+  const [open,setOpen]=useState(null);
+  return (
+    <div style={{maxWidth:860,margin:"0 auto",padding:"32px 20px"}}>
+      <h2 style={{color:NAVY,marginBottom:4}}>Our Products</h2>
+      <p style={{color:"#5a7a7a",fontSize:13,marginBottom:18}}>GeneID's five genetic testing lines. Tap any test for what it does, who qualifies, why it matters, and the key talking points — you'll be expected to speak to these.</p>
+      {products.map((p,i)=>(
+        <div key={i} style={{background:WHITE,borderRadius:12,marginBottom:12,overflow:"hidden",boxShadow:"0 2px 8px rgba(0,0,0,0.07)"}}>
+          <div onClick={()=>setOpen(open===i?null:i)} style={{padding:"16px 18px",borderLeft:`6px solid ${p.color}`,cursor:"pointer"}}>
+            <div style={{display:"flex",alignItems:"center",flexWrap:"wrap"}}>
+              <span style={{fontSize:20}}>{p.icon}</span>
+              <span style={{fontWeight:800,fontSize:15,color:p.color,marginLeft:10}}>{p.name}</span>
+              <span style={{color:"#777",fontSize:12,marginLeft:8}}>{p.subtitle}</span>
+              <span style={{marginLeft:"auto",color:p.color,fontSize:16}}>{open===i?"▲":"▼"}</span>
+            </div>
+            <div style={{fontSize:13,color:"#444",lineHeight:1.5,marginTop:6}}>{p.what}</div>
+          </div>
+          {open===i&&(
+            <div style={{padding:"2px 18px 18px",borderTop:"1px solid #f0f4f3"}}>
+              {[["Who it's for",p.who],["Why it matters",p.why],["Next steps",p.next]].map(([h,txt])=>(
+                <div key={h} style={{marginTop:14}}>
+                  <div style={{fontWeight:700,color:NAVY,fontSize:11,textTransform:"uppercase",letterSpacing:1,marginBottom:4}}>{h}</div>
+                  <div style={{fontSize:13,color:"#3a5a5a",lineHeight:1.6}}>{txt}</div>
+                </div>
+              ))}
+              <div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:14}}>
+                {p.stats.map((s,j)=>(
+                  <span key={j} style={{background:`${p.color}18`,color:p.color,fontSize:11,fontWeight:700,padding:"4px 10px",borderRadius:20}}>{s}</span>
+                ))}
+              </div>
+              <div style={{marginTop:14,background:LG,borderRadius:8,padding:"12px 14px",borderLeft:`3px solid ${p.color}`}}>
+                <div style={{fontWeight:700,color:NAVY,fontSize:11,textTransform:"uppercase",letterSpacing:1,marginBottom:4}}>Key point</div>
+                <div style={{fontSize:13,color:"#3a5a5a",lineHeight:1.6,fontStyle:"italic"}}>“{p.key}”</div>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 }
-function WhoQualifies() {
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 860,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "Who Qualifies \u2014 Medical Necessity"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 18
-    }
-  }, "Determining medical necessity is the heart of the GTS role. Here's the framework \u2014 GetGeneID walks you through the specifics for each patient."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: `linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,
-      borderRadius: 14,
-      padding: "20px 26px",
-      marginBottom: 18
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: GOLD,
-      fontWeight: 800,
-      fontSize: 14,
-      marginBottom: 10
-    }
-  }, "The Ground Rules"), ["The test must be ordered by the patient's own treating physician or HCP (MD, DO, PA, or NP)", "A doctor cannot order a test for themselves — they must be referred by another doctor", "Patients must be 18 or older for insurance to approve coverage", "In all states except Texas, only PPO patients can be tested"].map((r, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      display: "flex",
-      gap: 8,
-      marginBottom: 7,
-      fontSize: 13,
-      color: "rgba(255,255,255,0.9)"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: GOLD
-    }
-  }, "\u2713"), r))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 12,
-      marginBottom: 18
-    }
-  }, [{
-    t: "PrevenTest (Cancer Risk)",
-    c: purple,
-    d: "Personal or family history of qualifying cancers that meets NCCN or Carelon criteria (see below)."
-  }, {
-    t: "NewbornGeneID (Carrier)",
-    c: pink,
-    d: "Reproductive age and able to have children — Female 18–50, Male 18–55 — planning a family now or later."
-  }, {
-    t: "Pharmacogenomics (PGx)",
-    c: green,
-    d: "Takes a qualifying medication AND has a related diagnosis (e.g. cardiovascular, psych, pain)."
-  }, {
-    t: "Envisage (NIPT)",
-    c: GOLD,
-    d: "Currently pregnant, from 10 weeks gestation. ACOG recommends it be offered to all pregnant patients."
-  }].map(x => /*#__PURE__*/React.createElement("div", {
-    key: x.t,
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: 16,
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      borderTop: `4px solid ${x.c}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: x.c,
-      fontSize: 13,
-      marginBottom: 6
-    }
-  }, x.t), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#3a5a5a",
-      lineHeight: 1.6
-    }
-  }, x.d)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: "18px 22px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      marginBottom: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 14,
-      marginBottom: 10
-    }
-  }, "Cancer Risk: Two Insurance Criteria"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 10,
-      padding: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: NAVY,
-      fontSize: 13,
-      marginBottom: 5
-    }
-  }, "NCCN"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.6
-    }
-  }, "National Comprehensive Cancer Network. Used by most insurances, Medicare, and Medicaids. Generally driven by ", /*#__PURE__*/React.createElement("strong", null, "family"), " history of qualifying cancers.")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#f8f9fa",
-      borderRadius: 10,
-      padding: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: NAVY,
-      fontSize: 13,
-      marginBottom: 5
-    }
-  }, "Carelon"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#444",
-      lineHeight: 1.6
-    }
-  }, "Third-party authorizer for BCBS Texas, Anthem, Premera, Carefirst, Credence, and Wellpoint. Often considers ", /*#__PURE__*/React.createElement("strong", null, "personal"), " history as well.")))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: TEAL_LIGHT,
-      borderRadius: 12,
-      padding: "16px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: TEAL_DARK,
-      fontSize: 13,
-      marginBottom: 8
-    }
-  }, "\uD83D\uDC6A Degrees of Relatives (used in screening)"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "#2c4040",
-      lineHeight: 1.7
-    }
-  }, /*#__PURE__*/React.createElement("strong", null, "1st degree:"), " parents, siblings, children", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "2nd degree:"), " grandparents, aunts, uncles, nieces, nephews, half-siblings", /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("strong", null, "3rd degree:"), " great-grandparents, great aunts/uncles, cousins (used in Carelon screening)"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#5a7a7a",
-      marginTop: 8,
-      fontStyle: "italic"
-    }
-  }, "Note: meeting criteria does not guarantee insurance coverage \u2014 GetGeneID and our case managers confirm eligibility.")));
-}
-function PatientConversation() {
-  const [lang, setLang] = useState("en");
-  const [copied, setCopied] = useState(false);
-  const scripts = {
-    en: `Hi, my name is [Your Name], and I work with Dr. [Doctor's Name] helping with genetic testing here in the office. Dr. [Doctor's Name] has asked me to screen patients to see if they may be at risk for certain hereditary conditions, like cancers or inherited diseases that could unknowingly be passed to a child.
 
-We also offer pharmacogenomic testing, which helps determine how your body processes medications based on your unique genetic makeup. This can help your doctor choose the safest and most effective medications for you.
-
-All I need to do is ask a few quick questions about your personal and family medical history to see if you meet medical guidelines for testing. If you do, the test is simple — just a quick 30-second mouthwash rinse with Scope. No blood draw is needed.
-
-Your insurance typically covers the testing, often with no out-of-pocket cost. And just to be clear, we won't run any tests until insurance approval comes through.
-
-Let's go ahead and get started — do you have your insurance card handy?`,
-    es: `Hola, me llamo [Su nombre] y trabajo con el Dr. [Nombre del doctor] en la consulta, donde me encargo de las pruebas genéticas. El Dr. [Nombre del doctor] me ha pedido que evalúe a los pacientes para determinar si corren riesgo de padecer ciertas enfermedades hereditarias, como cáncer o enfermedades que podrían transmitirse a sus hijos sin saberlo.
-
-También ofrecemos pruebas farmacogenómicas, que ayudan a determinar cómo su cuerpo procesa los medicamentos según su composición genética única. Esto puede ayudar a su médico a elegir los medicamentos más seguros y eficaces para usted.
-
-Solo necesito hacerle algunas preguntas rápidas sobre su historial médico personal y familiar para ver si cumple con las pautas médicas. Si es así, la prueba es sencilla: solo un enjuague bucal rápido de 30 segundos con Scope. No se requiere extracción de sangre.
-
-Su seguro generalmente cubre la prueba, a menudo sin costo alguno. Y para que quede claro, no realizaremos ninguna prueba hasta recibir la aprobación del seguro.
-
-¡Comencemos! ¿Tiene su tarjeta del seguro a mano?`
-  };
-  const copy = () => {
-    navigator.clipboard && navigator.clipboard.writeText(scripts[lang]);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-  const practices = [["Be friendly and calm", "Speak at a steady, conversational pace. A smile makes your tone more approachable."], ["Keep it simple", "Avoid jargon — say 'hereditary conditions,' 'inherited risks,' and 'how your body processes medications.'"], ["Listen and acknowledge", "If a patient is hesitant, pause: 'I completely understand — it's good to ask questions.'"], ["Stay positive, never pushy", "Focus on how the test gives them information and control over their health."], ["Be clear about costs", "'Your insurance usually covers it. If there's ever a cost, we'll get your approval first.'"], ["Use the doctor's name", "'Dr. [Name] asked me to speak with you' — this builds instant credibility."], ["Close with confidence", "Thank them for their time, even if they don't qualify. If they do, guide them calmly through next steps."]];
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 860,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "Speaking with the Patient"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 18
-    }
-  }, "The screening script and the communication habits that make patients feel comfortable and cared for."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 8,
-      marginBottom: 14
-    }
-  }, [["en", "English"], ["es", "Español"]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
-    key: k,
-    onClick: () => setLang(k),
-    style: {
-      padding: "8px 18px",
-      borderRadius: 10,
-      border: `2px solid ${lang === k ? TEAL : "#d0e8e3"}`,
-      background: lang === k ? TEAL : WHITE,
-      color: lang === k ? WHITE : NAVY,
-      fontWeight: 700,
-      fontSize: 13
-    }
-  }, l))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: "20px 24px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      borderLeft: `5px solid ${TEAL}`,
-      marginBottom: 18
-    }
-  }, /*#__PURE__*/React.createElement("pre", {
-    style: {
-      fontSize: 13,
-      color: "#2c4040",
-      lineHeight: 1.8
-    }
-  }, scripts[lang]), /*#__PURE__*/React.createElement("button", {
-    onClick: copy,
-    style: {
-      marginTop: 12,
-      background: GOLD,
-      color: WHITE,
-      border: "none",
-      borderRadius: 6,
-      padding: "6px 14px",
-      fontSize: 12,
-      fontWeight: 700
-    }
-  }, copied ? "✓ Copied!" : "📋 Copy Script")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: "18px 22px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 14,
-      marginBottom: 12
-    }
-  }, "\uD83D\uDCAC Communication Best Practices"), practices.map(([t, d], i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      display: "flex",
-      gap: 10,
-      marginBottom: 9,
-      padding: "9px 11px",
-      background: i % 2 === 0 ? LG : WHITE,
-      borderRadius: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: TEAL,
-      fontWeight: 700,
-      flexShrink: 0
-    }
-  }, "\u2713"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "#333"
-    }
-  }, /*#__PURE__*/React.createElement("strong", null, t, "."), " ", d)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: TEAL_LIGHT,
-      borderRadius: 12,
-      padding: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: TEAL_DARK,
-      fontSize: 13,
-      marginBottom: 8
-    }
-  }, "Script Essentials"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#2c4040",
-      lineHeight: 1.8
-    }
-  }, "1. Introduce yourself + that you work with the doctor", /*#__PURE__*/React.createElement("br", null), "2. Briefly describe each test", /*#__PURE__*/React.createElement("br", null), "3. No out-of-pocket cost", /*#__PURE__*/React.createElement("br", null), "4. Just a mouthwash test", /*#__PURE__*/React.createElement("br", null), "5. Do you have your insurance card?")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#fff8e0",
-      borderRadius: 12,
-      padding: 16,
-      border: `1px solid ${GOLD}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: "#a07000",
-      fontSize: 13,
-      marginBottom: 8
-    }
-  }, "End-of-Script Notes"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#5a4000",
-      lineHeight: 1.8
-    }
-  }, "\u2022 Explain that an EOB is not a bill", /*#__PURE__*/React.createElement("br", null), "\u2022 Results take about 4\u20136 weeks", /*#__PURE__*/React.createElement("br", null), "\u2022 Thank them for their time"))));
-}
-function DayAsGTS() {
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 820,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "A Day as a GTS"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 22
-    }
-  }, "From the morning schedule to shipping samples \u2014 here's the screening workflow you'll own."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "relative"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "absolute",
-      left: 26,
-      top: 0,
-      bottom: 0,
-      width: 3,
-      background: `linear-gradient(to bottom,${TEAL},${TEAL_DARK})`,
-      borderRadius: 4
-    }
-  }), dayer.map((s, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      display: "flex",
-      gap: 18,
-      marginBottom: 16,
-      position: "relative"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 52,
-      height: 52,
-      borderRadius: "50%",
-      background: s.color,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0,
-      zIndex: 1,
-      border: `3px solid ${WHITE}`,
-      boxShadow: `0 0 0 2px ${s.color}`
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: WHITE,
-      fontWeight: 900,
-      fontSize: 18
-    }
-  }, s.n)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      background: WHITE,
-      borderLeft: `4px solid ${s.color}`,
-      borderRadius: "0 12px 12px 0",
-      padding: "12px 16px",
-      marginTop: 4
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 14,
-      marginBottom: 6
-    }
-  }, s.title), s.items.map((item, j) => /*#__PURE__*/React.createElement("div", {
-    key: j,
-    style: {
-      fontSize: 12,
-      color: "#3a5a5a",
-      display: "flex",
-      gap: 6,
-      marginBottom: 3
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: s.color,
-      flexShrink: 0
-    }
-  }, "\u2192"), item)))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: NAVY,
-      borderRadius: 12,
-      padding: "16px 22px",
-      marginTop: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: GOLD,
-      fontWeight: 700,
-      fontSize: 12,
-      marginBottom: 6
-    }
-  }, "\uD83E\uDD1D Mindset"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "rgba(255,255,255,0.85)",
-      fontSize: 13,
-      lineHeight: 1.7
-    }
-  }, "Be confident and assertive \u2014 you're there because the provider wants you there. Don't disrupt the office; become a valued part of their team.")));
-}
-function GoodTest() {
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 820,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "The Good-Test Standard"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 18
-    }
-  }, "Your goal each day is to submit as many ", /*#__PURE__*/React.createElement("em", null, "good"), " tests as possible. A good test is complete, accurate, and meets criteria."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: "20px 24px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 15,
-      marginBottom: 14
-    }
-  }, "\u2705 What Makes a Good Test"), goodTest.map((g, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      display: "flex",
-      gap: 10,
-      marginBottom: 10,
-      alignItems: "flex-start"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 24,
-      height: 24,
-      borderRadius: "50%",
-      background: green,
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      flexShrink: 0
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: WHITE,
-      fontWeight: 900,
-      fontSize: 12
-    }
-  }, "\u2713")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "#2c4040",
-      lineHeight: 1.6,
-      paddingTop: 2
-    }
-  }, g)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: TEAL_LIGHT,
-      borderRadius: 12,
-      padding: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: TEAL_DARK,
-      fontSize: 13,
-      marginBottom: 8
-    }
-  }, "\uD83E\uDDEA Collection Details"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#2c4040",
-      lineHeight: 1.8
-    }
-  }, "30-second Scope\xAE swish \xB7 \u226510ml in the tube \xB7 gloves worn \xB7 label each tube (name, DOB, date, test type) \xB7 Carrier needs 1 tube; Cancer Risk & PGx need 2 tubes each")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#fff8e0",
-      borderRadius: 12,
-      padding: 16,
-      border: `1px solid ${GOLD}`
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: "#a07000",
-      fontSize: 13,
-      marginBottom: 8
-    }
-  }, "\uD83D\uDCDD Chart Language"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#5a4000",
-      lineHeight: 1.8
-    }
-  }, "Before the note is closed, make sure the chart reflects that genetic testing was ordered \u2014 using the recommended language for each test type."))));
-}
-function PatientObjections() {
-  const [open, setOpen] = useState(null);
-  const tagColors = {
-    PrevenTest: purple,
-    Carrier: pink,
-    PGx: green,
-    "All Tests": TEAL
-  };
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 800,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "Patient Objection Handler"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 14
-    }
-  }, "The most common questions patients ask \u2014 and calm, simple ways to respond. Great prep for your interview."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: TEAL,
-      borderRadius: 10,
-      padding: "12px 18px",
-      marginBottom: 20,
-      display: "flex",
-      gap: 14,
-      flexWrap: "wrap"
-    }
-  }, ["Lead with empathy", "Keep it simple", "Never pushy — give them control"].map(r => /*#__PURE__*/React.createElement("span", {
-    key: r,
-    style: {
-      color: WHITE,
-      fontSize: 13,
-      fontWeight: 600,
-      display: "flex",
-      alignItems: "center",
-      gap: 6
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: GOLD
-    }
-  }, "\u2713"), " ", r))), objections.map((o, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    onClick: () => setOpen(open === i ? null : i),
-    style: {
-      borderRadius: 10,
-      border: `2px solid ${open === i ? TEAL : "#d4e8e4"}`,
-      marginBottom: 9,
-      overflow: "hidden",
-      cursor: "pointer",
-      background: open === i ? TEAL_LIGHT : WHITE
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: "12px 16px",
-      display: "flex",
-      alignItems: "center",
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      background: tagColors[o.tag] || TEAL,
-      color: WHITE,
-      fontSize: 10,
-      fontWeight: 700,
-      padding: "2px 8px",
-      borderRadius: 16,
-      whiteSpace: "nowrap"
-    }
-  }, o.tag), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 13,
-      fontWeight: 700,
-      color: NAVY,
-      flex: 1
-    }
-  }, o.q), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: TEAL,
-      fontSize: 14
-    }
-  }, open === i ? "▲" : "▼")), open === i && /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: "0 16px 14px",
-      borderTop: "1px solid #c8e2dc"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 10,
-      fontSize: 13,
-      color: "#2c4040",
-      lineHeight: 1.7
-    }
-  }, o.a)))));
-}
 function KPIs() {
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 860,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "Expectations & Daily Standards"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 18
-    }
-  }, "What a great GTS does every day. Consistency and accuracy are everything."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: `linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,
-      borderRadius: 14,
-      padding: "20px 26px",
-      marginBottom: 20
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: GOLD,
-      fontWeight: 800,
-      fontSize: 15,
-      marginBottom: 12
-    }
-  }, "Daily Workday Checklist"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 8
-    }
-  }, expectations.map((e, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      display: "flex",
-      gap: 8,
-      fontSize: 12.5,
-      color: "rgba(255,255,255,0.9)",
-      alignItems: "flex-start"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: GOLD,
-      flexShrink: 0
-    }
-  }, "\u2713"), e)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: WHITE,
-      borderRadius: 12,
-      padding: "18px 22px",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      marginBottom: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 14,
-      marginBottom: 10
-    }
-  }, "The Daily Test Log"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 13,
-      color: "#3a5a5a",
-      lineHeight: 1.7,
-      marginBottom: 8
-    }
-  }, "The Daily Test Log must be updated every day. It tracks every screened patient \u2014 initials, DOB, age, insurance, in- or out-of-network, screening dates, follow-up reasons, and UPS tracking for shipped samples."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 12,
-      color: "#5a7a7a",
-      fontStyle: "italic"
-    }
-  }, "Keeping case managers updated on delays and replying-all on corrections keeps everything moving.")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: TEAL_LIGHT,
-      borderRadius: 12,
-      padding: "16px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: TEAL_DARK,
-      fontSize: 13,
-      marginBottom: 6
-    }
-  }, "\uD83C\uDFAF The North Star"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "#2c4040",
-      lineHeight: 1.7
-    }
-  }, "While there's no fixed quota, the office must stay viable so GeneID can keep serving its providers and patients. Submit as many good tests as possible that meet national guidelines and insurance criteria \u2014 and flag any screening restrictions to your manager right away.")));
-}
-function Compliance() {
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 820,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "Compliance & Integrity"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 18
-    }
-  }, "Doing the work the right way is the foundation of the role. Know these cold."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 12,
-      marginBottom: 16
-    }
-  }, complianceItems.map((p, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      background: WHITE,
-      border: "1px solid #d0e8e3",
-      borderRadius: 12,
-      padding: "16px 18px",
-      display: "flex",
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 24,
-      flexShrink: 0
-    }
-  }, p.icon), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 13,
-      marginBottom: 4
-    }
-  }, p.title), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "#4a6a6a",
-      fontSize: 12,
-      lineHeight: 1.6
-    }
-  }, p.desc))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "#fff8e0",
-      border: `1px solid ${GOLD}`,
-      borderRadius: 12,
-      padding: "16px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 700,
-      color: "#a07000",
-      fontSize: 13,
-      marginBottom: 6
-    }
-  }, "\uD83E\uDDEC A note on VUS results"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "#5a4000",
-      lineHeight: 1.7
-    }
-  }, "A Variant of Uncertain Significance (VUS) means current evidence can't yet say whether a variant raises risk or is harmless. It is not clinically actionable, and most VUS results are later reclassified as benign. The key patient message: a VUS does not mean they have a cancer-causing mutation \u2014 it simply means more research is needed.")));
-}
-function WhyGeneID() {
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 820,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: `linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,
-      borderRadius: 16,
-      padding: "34px 38px",
-      marginBottom: 26
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      fontWeight: 700,
-      letterSpacing: 3,
-      color: GOLD,
-      textTransform: "uppercase",
-      marginBottom: 8
-    }
-  }, "Candidate Reference"), /*#__PURE__*/React.createElement("h1", {
-    style: {
-      fontSize: 30,
-      fontWeight: 900,
-      color: WHITE,
-      margin: 0
-    }
-  }, "Why GeneID?"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "rgba(255,255,255,0.75)",
-      fontSize: 14,
-      marginTop: 8
-    }
-  }, "What makes this lab \u2014 and this role \u2014 worth your time."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 16,
-      display: "flex",
-      gap: 10,
-      flexWrap: "wrap"
-    }
-  }, ["CLIA Certified", "CAP Accredited", "CMS Laboratory", "Founded 2012"].map(b => /*#__PURE__*/React.createElement("span", {
-    key: b,
-    style: {
-      background: "rgba(255,255,255,0.12)",
-      color: WHITE,
-      fontSize: 11,
-      fontWeight: 700,
-      padding: "5px 12px",
-      borderRadius: 20
-    }
-  }, b)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 12
-    }
-  }, whyPoints.map((p, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    style: {
-      background: WHITE,
-      border: "1px solid #d0e8e3",
-      borderRadius: 12,
-      padding: "16px 18px",
-      display: "flex",
-      gap: 12
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 24,
-      flexShrink: 0
-    }
-  }, p.icon), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontWeight: 800,
-      color: NAVY,
-      fontSize: 13,
-      marginBottom: 4
-    }
-  }, p.title), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "#4a6a6a",
-      fontSize: 12,
-      lineHeight: 1.6
-    }
-  }, p.desc))))));
-}
-function KnowYourNumbers() {
-  const [revealed, setRevealed] = useState({});
-  const toggle = i => setRevealed(r => ({
-    ...r,
-    [i]: !r[i]
-  }));
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      maxWidth: 820,
-      margin: "0 auto",
-      padding: "32px 20px"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      color: NAVY,
-      marginBottom: 4
-    }
-  }, "\uD83C\uDF93 Know Your Numbers"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      color: "#5a7a7a",
-      fontSize: 13,
-      marginBottom: 18
-    }
-  }, "These are the stats that make the case for screening. Tap a card to reveal the answer \u2014 then quiz yourself before your interview."), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 12
-    }
-  }, numbers.map((n, i) => /*#__PURE__*/React.createElement("div", {
-    key: i,
-    onClick: () => toggle(i),
-    style: {
-      background: revealed[i] ? TEAL : WHITE,
-      border: `2px solid ${revealed[i] ? TEAL : "#d4e8e4"}`,
-      borderRadius: 12,
-      padding: "18px 20px",
-      cursor: "pointer",
-      minHeight: 120,
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
-      transition: "all 0.15s"
-    }
-  }, revealed[i] ? /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: GOLD,
-      fontSize: 11,
-      fontWeight: 700,
-      textTransform: "uppercase",
-      letterSpacing: 1,
-      marginBottom: 6
-    }
-  }, "Answer"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: WHITE,
-      fontSize: 16,
-      fontWeight: 800,
-      lineHeight: 1.4
-    }
-  }, n.a)) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: TEAL,
-      fontSize: 11,
-      fontWeight: 700,
-      textTransform: "uppercase",
-      letterSpacing: 1,
-      marginBottom: 6
-    }
-  }, "Question ", i + 1), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: NAVY,
-      fontSize: 14,
-      fontWeight: 700,
-      lineHeight: 1.45
-    }
-  }, n.q), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "#9ab",
-      fontSize: 11,
-      marginTop: 10
-    }
-  }, "Tap to reveal \u2192"))))));
+  return (
+    <div style={{maxWidth:860,margin:"0 auto",padding:"32px 20px"}}>
+      <h2 style={{color:NAVY,marginBottom:4}}>KPIs & Account Management Expectations</h2>
+      <p style={{color:"#5a7a7a",fontSize:13,marginBottom:18}}>What success looks like — by the numbers and in the field.</p>
+      <div style={{background:`linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,borderRadius:14,padding:"20px 26px",marginBottom:20}}>
+        <div style={{color:GOLD,fontWeight:800,fontSize:15,marginBottom:12}}>Activity Targets</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(160px,1fr))",gap:10}}>
+          {[["10","In-person visits / day"],["120–150","Outreach touches / 45 days"],["25–35","Conversations / 45 days"],["10–15","Demos / week"],["1–2","Accounts closed / 45 days"],["< 45 days","Target ramp: first account"]].map(([val,label])=>(
+            <div key={label} style={{background:"rgba(255,255,255,0.1)",borderRadius:10,padding:"12px 14px",textAlign:"center"}}>
+              <div style={{color:GOLD,fontWeight:900,fontSize:22}}>{val}</div>
+              <div style={{color:"rgba(255,255,255,0.75)",fontSize:11,marginTop:3}}>{label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:18}}>
+        {[["Outreach → Demo","15–25%"],["Demo → Proposal","50–60%"],["Proposal → Close","60–70%"],["Test Approval Rate","60%+ target"]].map(([label,val])=>(
+          <div key={label} style={{background:WHITE,borderRadius:12,padding:"16px 18px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div style={{fontWeight:700,color:NAVY,fontSize:13}}>{label}</div>
+            <div style={{fontWeight:900,color:TEAL,fontSize:20}}>{val}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{background:WHITE,borderRadius:12,padding:"18px 22px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)",marginBottom:14}}>
+        <div style={{fontWeight:800,color:NAVY,fontSize:14,marginBottom:10}}>Account Management Standards</div>
+        {["Visit each active account at least once a month — minimum, not a target","Maintain direct communication with key contacts: office manager, lead provider, or MA","Do NOT rely on the GTS to manage the practice relationship on your behalf","Complete the monthly Account Performance form for every active account","During onboarding, manage time efficiently to prospect AND maintain existing accounts"].map((item,i)=>(
+          <div key={i} style={{display:"flex",gap:8,marginBottom:9,padding:"9px 11px",background:i%2===0?LG:WHITE,borderRadius:6}}>
+            <span style={{color:TEAL}}>→</span><span style={{fontSize:13,color:"#2c4040"}}>{item}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{background:WHITE,borderRadius:12,padding:"18px 22px",boxShadow:"0 2px 8px rgba(0,0,0,0.06)"}}>
+        <div style={{fontWeight:800,color:NAVY,fontSize:14,marginBottom:10}}>GTS Screening Day Requirements (per 21-day month)</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10}}>
+          {[["20–21 days","0–1 missed","100%","#2d7a4f","#d5f0d5"],["19 days","2 missed","75%","#C9963A","#fff8e0"],["17 days","3–4 missed","50%","#C05000","#ffe8d0"],["< 17 days","5+ missed","0%","#AA0000","#ffe0e0"]].map(([days,missed,pct,tc,bg])=>(
+            <div key={days} style={{background:bg,borderRadius:8,padding:"12px 10px",textAlign:"center"}}>
+              <div style={{fontWeight:900,fontSize:24,color:tc}}>{pct}</div>
+              <div style={{fontSize:11,fontWeight:700,color:"#333",marginTop:5}}>{days}</div>
+              <div style={{fontSize:10,color:"#666"}}>{missed}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
-// ── MAIN APP ──
+function WhyGeneID() {
+  const points=[
+    {icon:"✅",title:"Verification-First Approach",desc:"We never run a test without insurance approval. All prior authorizations handled by our team — patients are never surprised by a bill."},
+    {icon:"🏥",title:"Turnkey In-Office Program",desc:"Certified GTS comes to your office. Our team screens, collects, and documents — minimizing practice disruption."},
+    {icon:"💻",title:"Proprietary Screening Software",desc:"GetGeneID has NCCN, ACOG, FDA/CPIC, and insurance-specific criteria built in — no guesswork on eligibility."},
+    {icon:"🤖",title:"AI-Powered Patient ID",desc:"GeneID Insights scans your EMR and flags eligible patients before they walk out the door."},
+    {icon:"🤝",title:"Branded Co-Marketing",desc:"Patient outreach uses the practice's name and branding — patients feel it as an extension of their care."},
+    {icon:"👨‍⚕️",title:"Medical Director Oversight",desc:"Dr. Garcia reviews all positive results. Genetic counseling coordinated for every finding."},
+    {icon:"🧬",title:"Full Test Menu",desc:"Hereditary cancer, carrier screening, PGx, NIPT, and whole exome — one partner for your entire genetic testing program."},
+    {icon:"🧪",title:"30-Second Collection",desc:"Simple Scope® mouthwash rinse — no blood draw, no pain, no lab visit required."},
+  ];
+  return (
+    <div style={{maxWidth:820,margin:"0 auto",padding:"32px 20px"}}>
+      <div style={{background:`linear-gradient(135deg,${NAVY} 0%,${TEAL_DARK} 100%)`,borderRadius:16,padding:"34px 38px",marginBottom:26}}>
+        <div style={{fontSize:11,fontWeight:700,letterSpacing:3,color:GOLD,textTransform:"uppercase",marginBottom:8}}>Candidate Reference</div>
+        <h1 style={{fontSize:30,fontWeight:900,color:WHITE,margin:0}}>Why GeneID?</h1>
+        <p style={{color:"rgba(255,255,255,0.75)",fontSize:14,marginTop:8}}>8 reasons providers partner with us — and 8 reasons you'd want to sell for us.</p>
+        <div style={{marginTop:16,display:"flex",gap:10,flexWrap:"wrap"}}>
+          {["CLIA Certified","CAP Accredited","CMS Laboratory","Founded 2012"].map(b=>(
+            <span key={b} style={{background:"rgba(255,255,255,0.12)",color:WHITE,fontSize:11,fontWeight:700,padding:"5px 12px",borderRadius:20}}>{b}</span>
+          ))}
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+        {points.map((p,i)=>(
+          <div key={i} style={{background:WHITE,border:"1px solid #d0e8e3",borderRadius:12,padding:"16px 18px",display:"flex",gap:12}}>
+            <div style={{fontSize:24,flexShrink:0}}>{p.icon}</div>
+            <div>
+              <div style={{fontWeight:800,color:NAVY,fontSize:13,marginBottom:4}}>{p.title}</div>
+              <div style={{color:"#4a6a6a",fontSize:12,lineHeight:1.6}}>{p.desc}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function App() {
-  const [activeTab, setActiveTab] = useState("about");
-  const isMobile = useIsMobile(760);
-  const renderContent = () => {
-    switch (activeTab) {
-      case "about":
-        return /*#__PURE__*/React.createElement(AboutRole, null);
-      case "process":
-        return /*#__PURE__*/React.createElement(InterviewProcess, null);
-      case "tests":
-        return /*#__PURE__*/React.createElement(Tests, null);
-      case "qualify":
-        return /*#__PURE__*/React.createElement(WhoQualifies, null);
-      case "conversation":
-        return /*#__PURE__*/React.createElement(PatientConversation, null);
-      case "day":
-        return /*#__PURE__*/React.createElement(DayAsGTS, null);
-      case "goodtest":
-        return /*#__PURE__*/React.createElement(GoodTest, null);
-      case "objections":
-        return /*#__PURE__*/React.createElement(PatientObjections, null);
-      case "kpis":
-        return /*#__PURE__*/React.createElement(KPIs, null);
-      case "compliance":
-        return /*#__PURE__*/React.createElement(Compliance, null);
-      case "whygeneid":
-        return /*#__PURE__*/React.createElement(WhyGeneID, null);
-      case "numbers":
-        return /*#__PURE__*/React.createElement(KnowYourNumbers, null);
-      default:
-        return null;
+  const [activeTab,setActiveTab]=useState("about");
+  const renderContent=()=>{
+    switch(activeTab){
+      case"about":return <AboutRole setTab={setActiveTab}/>;
+      case"process":return <InterviewProcess/>;
+      case"products":return <Products/>;
+      case"kpis":return <KPIs/>;
+      case"whygeneid":return <WhyGeneID/>;
+      default:return null;
     }
   };
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontFamily: "'Segoe UI',sans-serif",
-      background: LG,
-      minHeight: "100vh",
-      display: "flex",
-      flexDirection: "column"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: NAVY,
-      padding: "10px 18px",
-      display: "flex",
-      alignItems: "center",
-      gap: 12,
-      position: isMobile ? "static" : "sticky",
-      top: 0,
-      zIndex: 200,
-      boxShadow: "0 2px 12px rgba(0,0,0,0.3)"
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: WHITE,
-      fontWeight: 900,
-      fontSize: 16,
-      letterSpacing: 1
-    }
-  }, "GeneID"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: TEAL_MID,
-      fontSize: 8,
-      fontWeight: 700,
-      letterSpacing: 2,
-      textTransform: "uppercase"
-    }
-  }, "GTS Candidate Hub")), /*#__PURE__*/React.createElement("a", {
-    href: "mailto:careers@geneidlab.com",
-    style: {
-      marginLeft: "auto",
-      background: GOLD,
-      color: NAVY,
-      fontWeight: 800,
-      fontSize: 11,
-      padding: "7px 14px",
-      borderRadius: 7,
-      textDecoration: "none",
-      whiteSpace: "nowrap"
-    }
-  }, isMobile ? "Apply \u2192" : "Apply \u2192 careers@geneidlab.com")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: isMobile ? "column" : "row",
-      flex: 1,
-      minHeight: 0
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: isMobile ? {
-      width: "100%",
-      background: NAVY,
-      flexShrink: 0,
-      display: "flex",
-      overflowX: "auto",
-      WebkitOverflowScrolling: "touch",
-      gap: 6,
-      padding: "8px 10px",
-      position: "sticky",
-      top: 0,
-      zIndex: 200,
-      boxShadow: "0 2px 10px rgba(0,0,0,0.3)"
-    } : {
-      width: 232,
-      background: NAVY,
-      flexShrink: 0,
-      overflowY: "auto",
-      padding: "12px 0"
-    }
-  }, tabs.map(t => /*#__PURE__*/React.createElement("button", {
-    key: t.id,
-    onClick: () => setActiveTab(t.id),
-    style: isMobile ? {
-      flexShrink: 0,
-      whiteSpace: "nowrap",
-      border: "none",
-      borderRadius: 20,
-      background: activeTab === t.id ? GOLD : "rgba(255,255,255,0.08)",
-      color: activeTab === t.id ? NAVY : "rgba(255,255,255,0.85)",
-      fontWeight: activeTab === t.id ? 800 : 600,
-      fontSize: 12.5,
-      lineHeight: 1.2,
-      padding: "8px 14px",
-      cursor: "pointer"
-    } : {
-      display: "block",
-      width: "100%",
-      textAlign: "left",
-      border: "none",
-      background: activeTab === t.id ? "rgba(255,255,255,0.10)" : "transparent",
-      color: activeTab === t.id ? WHITE : "rgba(255,255,255,0.6)",
-      fontWeight: activeTab === t.id ? 700 : 400,
-      fontSize: 12.5,
-      lineHeight: 1.3,
-      padding: "9px 18px",
-      cursor: "pointer",
-      borderLeft: activeTab === t.id ? ("3px solid " + GOLD) : "3px solid transparent"
-    }
-  }, t.icon, " ", t.label))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      minWidth: 0,
-      overflowY: "auto"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      padding: "6px 0 40px"
-    }
-  }, renderContent()), /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: NAVY,
-      padding: "16px 24px",
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("a", {
-    href: "mailto:careers@geneidlab.com",
-    style: {
-      color: GOLD,
-      fontWeight: 700,
-      fontSize: 12,
-      textDecoration: "none"
-    }
-  }, "careers@geneidlab.com"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "rgba(255,255,255,0.3)",
-      margin: "0 10px"
-    }
-  }, "|"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "rgba(255,255,255,0.4)",
-      fontSize: 11
-    }
-  }, "GeneID Advanced Molecular Diagnostics \xB7 GeneIDLab.com \xB7 Montvale, NJ \xB7 CLIA | CAP | CMS")))));
+  return (
+    <div style={{fontFamily:"'Segoe UI',sans-serif",background:LG,minHeight:"100vh"}}>
+      <div style={{background:NAVY,padding:"0 16px",position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 12px rgba(0,0,0,0.3)"}}>
+        <div style={{maxWidth:1100,margin:"0 auto"}}>
+          <div style={{display:"flex",alignItems:"center",gap:14,paddingTop:12,paddingBottom:8,borderBottom:"1px solid rgba(255,255,255,0.08)"}}>
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
+              <div style={{background:WHITE,borderRadius:8,padding:"6px 11px",display:"flex",alignItems:"center",boxShadow:"0 1px 5px rgba(0,0,0,0.25)"}}>
+                <img src={LOGO} alt="GeneID - The Future Today" style={{height:30,width:"auto",display:"block"}}/>
+              </div>
+              <div style={{color:TEAL_MID,fontSize:9,fontWeight:700,letterSpacing:2,textTransform:"uppercase"}}>Candidate Resource Hub</div>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:1,overflowX:"auto",paddingBottom:0}}>
+            {tabs.map(t=>(
+              <button key={t.id} onClick={()=>setActiveTab(t.id)} style={{padding:"7px 11px",border:"none",borderRadius:"5px 5px 0 0",background:activeTab===t.id?WHITE:"transparent",color:activeTab===t.id?NAVY:"rgba(255,255,255,0.5)",fontWeight:activeTab===t.id?700:400,fontSize:11,whiteSpace:"nowrap",borderBottom:activeTab===t.id?`2px solid ${GOLD}`:"2px solid transparent"}}>
+                {t.icon} {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{padding:"6px 0 56px"}}>{renderContent()}</div>
+      <div style={{background:NAVY,padding:"16px 24px",textAlign:"center"}}>
+        <a href="mailto:careers@geneidlab.com" style={{color:GOLD,fontWeight:700,fontSize:12,textDecoration:"none"}}>careers@geneidlab.com</a>
+        <span style={{color:"rgba(255,255,255,0.3)",margin:"0 10px"}}>|</span>
+        <span style={{color:"rgba(255,255,255,0.4)",fontSize:11}}>GeneID Advanced Molecular Diagnostics · GeneIDLab.com · Montvale, NJ · CLIA | CAP | CMS</span>
+      </div>
+    </div>
+  );
 }
-ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script>
 </body>
 </html>
